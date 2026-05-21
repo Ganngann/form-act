@@ -24,7 +24,8 @@ export class AppController {
           const data = fs.readFileSync(filePath, "utf8");
           return JSON.parse(data);
         }
-      } catch (e) {
+      } catch (_e: unknown) {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         // Continue searching
       }
     }

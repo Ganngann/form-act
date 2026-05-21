@@ -317,26 +317,127 @@ Ce sprint vise à corriger les inconsistances d'interface et d'architecture iden
 - [x] **Tech-01** : Migration vers Radix UI pour les modales.
 
 
-## 5. Démo et retours
-- [ ] Pour les formations, il faut pouvoir télécharger les médias, (image mise en avant et pdf de contenu pédagogique)
-- [ ] pour l'agenda du formateur, il dois pouvoir ajouter une longue plage (du au ...)
-- [ ] Actuelment, il peut ajouter ses indisponibilitées, mais il dosi pouvoir aussi ajouter se disponibilitées exceptionnelles (par exemple, il travail les lundis et vendredi, mais exceptionelement, il sera la mercredi aussi.
-- [ ] Dans /admin/formations/ le bouton pour supprimer un agrément ne fonctionne pas. 
-- [ ] Les horaires des formations qui ont lieu AM ou PM sont 8h30-12h30 13h00-17h00
-- [ ] Dans /admin/formations quand on édite, si un champ requi est manquant, il devrais montrer l'onglet en question
-- [ ] Quand un client remplis une demande en créant le compte dans le checkout, il devrait etre connecté immédiatement, et pas devoir entre ses identifiants
-- [ ] sur l'interface du client, les offres en attente de devis devraient mentionner "en attente du devis)
-- [ ] dans la logistique, il faut rtetirer le champ "apporté par le formateur" et regroupé les champs video et support ecrit /dashboard/sessions/
-- [ ] a la place de "Dossier Subsides (FormTS) ? "il faut "Je souhaite demander un subside Incompany aupres de Form TS"
-- [ ] Il faut dans les infos logistique l'info "personne de contact le jour J" et son numéro de GSM
-- [ ] pour la liste des participants, il faut leur numero national
-- [ ] Il faut un champ note sur les formations accesible par l'admin, le client, et le formateur, ce champ si il est completé, dois apparaitre notament sur le dashboard (pour y mettre des points d'attention de dernierem minurte par exemple)
-- [ ] A la fin du checkout, le client dois etre invité a immédiatement remplire les infos logistiques.
-- [ ] la modification des coordonées d'un client, fais planter le site
-- [ ] A la place de "demander une formation" il faut "demander une offre"
-- [ ] le bouton "Action Requise Vous avez 1 dossier à compléter. remplir maintenant" ne mene nul part
-- [ ] le client dois pouvoir laisser une message personnalisé dans le checkout (quand il fait une demande de formation)
-- [ ] 
+## 5. Démo et retours (Backlog Formalisé)
 
+### US-17 : Upload médias de formation
+**En tant que** Administrateur,
+**Je veux** pouvoir uploader les médias d'une formation (image mise en avant et PDF de contenu pédagogique),
+**Afin de** enrichir la formation avec des supports visuels et documentaires.
+*Critères d'Acceptation (AC) :*
+- [ ] Bouton ou lien de upload pour l'image mise en avant.
+- [ ] Bouton ou lien de upload pour le PDF pédagogique.
 
+### US-18 : Agenda Formateur - Plages de dates
+**En tant que** Formateur,
+**Je veux** pouvoir ajouter une longue plage d'indisponibilité (du [Date A] au [Date B]),
+**Afin de** ne pas avoir à bloquer chaque jour individuellement pour des vacances ou de longues absences.
+*Critères d'Acceptation (AC) :*
+- [ ] Possibilité de sélectionner une date de début et une date de fin pour une indisponibilité.
 
+### US-19 : Agenda Formateur - Disponibilités exceptionnelles
+**En tant que** Formateur,
+**Je veux** pouvoir ajouter des disponibilités exceptionnelles en dehors de mon horaire de base,
+**Afin de** pouvoir me rendre disponible ponctuellement sur des jours où je ne travaille pas habituellement.
+*Critères d'Acceptation (AC) :*
+- [ ] Possibilité d'ajouter des créneaux de disponibilité ponctuelle.
+
+### Bug-13 : Suppression d'agrément dans /admin/formations
+**Symptôme :** Dans la page `/admin/formations/`, le bouton pour supprimer un agrément ne fonctionne pas.
+*Critères d'Acceptation (AC) :*
+- [ ] Identifier la cause du non-fonctionnement du bouton.
+- [ ] Corriger l'action de suppression (frontend/backend) et rafraîchir l'interface.
+
+### US-20 : Horaires par défaut (AM/PM)
+**En tant que** Administrateur ou Client,
+**Je veux** que les horaires des formations en demi-journée soient standardisés,
+**Afin de** ne pas devoir les retaper à chaque fois.
+*Critères d'Acceptation (AC) :*
+- [ ] Pré-remplir 8h30-12h30 pour les créneaux "AM".
+- [ ] Pré-remplir 13h00-17h00 pour les créneaux "PM".
+
+### UX/Bug-14 : Navigation erreur formulaire formation
+**Symptôme :** Lors de l'édition dans `/admin/formations`, si un champ requis manque dans un autre onglet, l'erreur n'est pas visible directement.
+*Critères d'Acceptation (AC) :*
+- [ ] Forcer l'affichage de l'onglet contenant le champ invalide lors de la soumission du formulaire.
+
+### US-21 : Auto-login au checkout
+**En tant que** Client,
+**Je veux** être connecté immédiatement après avoir créé mon compte durant le checkout,
+**Afin de** ne pas devoir me reconnecter pour finaliser ma demande.
+*Critères d'Acceptation (AC) :*
+- [ ] Authentification automatique dans la foulée de la création de compte au checkout.
+
+### US-22 : Libellé des offres en attente
+**En tant que** Client,
+**Je veux** voir la mention "en attente du devis" pour mes demandes non encore chiffrées,
+**Afin de** comprendre clairement le statut de ma demande.
+*Critères d'Acceptation (AC) :*
+- [ ] Modifier l'affichage du statut dans l'interface client pour les offres en cours de chiffrage.
+
+### US-23 : Simplification des champs logistiques
+**En tant que** Utilisateur,
+**Je veux** que les champs logistiques soient simplifiés dans `/dashboard/sessions/`,
+**Afin de** faciliter la saisie des besoins logistiques.
+*Critères d'Acceptation (AC) :*
+- [ ] Retirer le champ "apporté par le formateur".
+- [ ] Regrouper les champs "vidéo" et "support écrit".
+
+### US-24 : Renommage du champ "Subsides FormTS"
+**En tant que** Client,
+**Je veux** un libellé clair pour la demande de subsides,
+**Afin de** comprendre immédiatement l'action.
+*Critères d'Acceptation (AC) :*
+- [ ] Remplacer "Dossier Subsides (FormTS) ?" par "Je souhaite demander un subside Incompany aupres de Form TS".
+
+### US-25 : Informations contact logistique "Jour J"
+**En tant que** Formateur et Admin,
+**Je veux** avoir les coordonnées de la personne de contact pour le jour de la formation,
+**Afin de** pouvoir la joindre facilement en cas de problème.
+*Critères d'Acceptation (AC) :*
+- [ ] Ajouter les champs "Personne de contact le jour J" et "Numéro de GSM" dans les infos logistiques.
+
+### US-26 : Registre national pour les participants
+**En tant que** Admin ou Formateur,
+**Je veux** pouvoir saisir le numéro national des participants,
+**Afin de** respecter les obligations administratives pour la liste des participants.
+*Critères d'Acceptation (AC) :*
+- [ ] Ajouter un champ "Numéro national" pour chaque participant dans la liste.
+
+### US-27 : Champ "Note / Points d'attention"
+**En tant que** Admin, Client ou Formateur,
+**Je veux** disposer d'un champ de note partagé sur la session de formation,
+**Afin de** communiquer des points d'attention de dernière minute.
+*Critères d'Acceptation (AC) :*
+- [ ] Ajouter un champ "Note" accessible et visible par l'Admin, le Client et le Formateur (notamment sur le dashboard).
+
+### US-28 : Redirection vers logistique post-checkout
+**En tant que** Client,
+**Je veux** être invité à remplir les informations logistiques dès la fin du checkout,
+**Afin de** ne pas oublier cette étape cruciale.
+*Critères d'Acceptation (AC) :*
+- [ ] Afficher un Call-To-Action "Remplir les infos logistiques" à la fin du flux de checkout.
+
+### Bug-15 : Crash modification coordonnées client
+**Symptôme :** La modification des coordonnées d'un client provoque le plantage du site.
+*Critères d'Acceptation (AC) :*
+- [ ] Diagnostiquer la cause de l'erreur (frontend ou backend).
+- [ ] Corriger le plantage pour permettre la mise à jour des coordonnées.
+
+### US-29 : Wording "Demander une offre"
+**En tant que** Utilisateur,
+**Je veux** que l'action principale reflète correctement la demande de devis,
+**Afin de** ne pas croire que je valide une commande ferme.
+*Critères d'Acceptation (AC) :*
+- [ ] Remplacer tous les boutons/liens "demander une formation" par "demander une offre".
+
+### Bug-16 : Lien mort "Action Requise"
+**Symptôme :** Le bouton "Action Requise Vous avez 1 dossier à compléter. remplir maintenant" ne mène nulle part.
+*Critères d'Acceptation (AC) :*
+- [ ] Corriger le lien `href` ou l'action onClick du bouton pour qu'il redirige vers le bon dossier/formulaire.
+
+### US-30 : Message personnalisé au checkout
+**En tant que** Client,
+**Je veux** pouvoir laisser un message personnalisé lors de ma demande d'offre,
+**Afin de** préciser mon besoin ou mes contraintes spécifiques.
+*Critères d'Acceptation (AC) :*
+- [ ] Ajouter une zone de texte "Message personnalisé" dans le formulaire de checkout.

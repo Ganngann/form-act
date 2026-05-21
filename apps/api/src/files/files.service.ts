@@ -76,7 +76,8 @@ export class FilesService {
     let decoded: string;
     try {
       decoded = decodeURIComponent(filename);
-    } catch (e) {
+    } catch (_e: unknown) {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       throw new NotFoundException();
     }
 
