@@ -74,8 +74,7 @@ export class EmailTemplatesService {
     let template;
     try {
       template = await this.findOne(type);
-    } catch (_e: unknown) {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    } catch (e) {
       if (e instanceof NotFoundException) {
         this.logger.warn(
           `Email template ${type} not found, using fallback or throwing error.`,
@@ -122,8 +121,7 @@ export class EmailTemplatesService {
     if (templateRecord.variables) {
       try {
         variablesList = JSON.parse(templateRecord.variables);
-      } catch (_e: unknown) {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      } catch (e) {
         variablesList = [];
       }
     }

@@ -26,7 +26,7 @@ export class ConfigurationsService {
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  async updateConfiguration(key: string, value: unknown) {
+  async updateConfiguration(key: string, value: any) {
     // Ensure value is an object/valid JSON
     const stringValue = JSON.stringify(value);
 

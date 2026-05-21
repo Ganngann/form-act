@@ -397,8 +397,8 @@ Ce sprint vise à corriger les inconsistances d'interface et d'architecture iden
 - [ ] Ajouter les champs "Personne de contact le jour J" et "Numéro de GSM" dans les infos logistiques.
 
 ### US-26 : Registre national pour les participants
-**En tant que** Admin ou Formateur,
-**Je veux** pouvoir saisir le numéro national des participants,
+**En tant que** Client (ou Admin),
+**Je veux** pouvoir saisir le numéro national des participants (et le Formateur le consulter via la liste d'émargement),
 **Afin de** respecter les obligations administratives pour la liste des participants.
 *Critères d'Acceptation (AC) :*
 - [ ] Ajouter un champ "Numéro national" pour chaque participant dans la liste.

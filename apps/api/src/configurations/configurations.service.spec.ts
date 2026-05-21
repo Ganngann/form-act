@@ -186,7 +186,7 @@ describe("ConfigurationsService", () => {
     });
 
     it("should propagate errors from JSON.stringify for circular structures", async () => {
-      const circularObj: unknown = {};
+      const circularObj: any = {};
       circularObj.self = circularObj;
 
       await expect(

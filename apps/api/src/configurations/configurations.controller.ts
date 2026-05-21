@@ -37,7 +37,7 @@ export class ConfigurationsController {
   async updateConfiguration(
     @Param("key") key: string,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    @Body() body: unknown,
+    @Body() body: any,
   ) {
     return this.configurationsService.updateConfiguration(key, body);
   }
