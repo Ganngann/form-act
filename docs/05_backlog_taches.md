@@ -315,3 +315,28 @@ Ce sprint vise à corriger les inconsistances d'interface et d'architecture iden
 - [x] **Bug-08** : Fix liaison React Hook Form sur les experts/catégories.
 - [x] **Bug-09** : Corrections cosmétiques formulaires formateurs.
 - [x] **Tech-01** : Migration vers Radix UI pour les modales.
+
+
+## 5. Démo et retours
+- [ ] Pour les formations, il faut pouvoir télécharger les médias, (image mise en avant et pdf de contenu pédagogique)
+- [ ] pour l'agenda du formateur, il dois pouvoir ajouter une longue plage (du au ...)
+- [ ] Actuelment, il peut ajouter ses indisponibilitées, mais il dosi pouvoir aussi ajouter se disponibilitées exceptionnelles (par exemple, il travail les lundis et vendredi, mais exceptionelement, il sera la mercredi aussi.
+- [ ] Dans /admin/formations/ le bouton pour supprimer un agrément ne fonctionne pas. 
+- [ ] Les horaires des formations qui ont lieu AM ou PM sont 8h30-12h30 13h00-17h00
+- [ ] Dans /admin/formations quand on édite, si un champ requi est manquant, il devrais montrer l'onglet en question
+- [ ] Quand un client remplis une demande en créant le compte dans le checkout, il devrait etre connecté immédiatement, et pas devoir entre ses identifiants
+- [ ] sur l'interface du client, les offres en attente de devis devraient mentionner "en attente du devis)
+- [ ] dans la logistique, il faut rtetirer le champ "apporté par le formateur" et regroupé les champs video et support ecrit /dashboard/sessions/
+- [ ] a la place de "Dossier Subsides (FormTS) ? "il faut "Je souhaite demander un subside Incompany aupres de Form TS"
+- [ ] Il faut dans les infos logistique l'info "personne de contact le jour J" et son numéro de GSM
+- [ ] pour la liste des participants, il faut leur numero national
+- [ ] Il faut un champ note sur les formations accesible par l'admin, le client, et le formateur, ce champ si il est completé, dois apparaitre notament sur le dashboard (pour y mettre des points d'attention de dernierem minurte par exemple)
+- [ ] A la fin du checkout, le client dois etre invité a immédiatement remplire les infos logistiques.
+- [ ] la modification des coordonées d'un client, fais planter le site
+- [ ] A la place de "demander une formation" il faut "demander une offre"
+- [ ] le bouton "Action Requise Vous avez 1 dossier à compléter. remplir maintenant" ne mene nul part
+- [ ] le client dois pouvoir laisser une message personnalisé dans le checkout (quand il fait une demande de formation)
+- [ ] 
+
+
+
