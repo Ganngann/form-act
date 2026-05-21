@@ -186,8 +186,10 @@ export default function ClientDashboard() {
                         </div>
                     </div>
                     {actionRequiredSessions.length > 0 && (
-                        <Button variant="default" className="rounded-xl font-bold shadow-lg shadow-primary/20 px-6">
-                            Remplir maintenant
+                        <Button asChild variant="default" className="rounded-xl font-bold shadow-lg shadow-primary/20 px-6">
+                            <Link href={`/dashboard/sessions/${actionRequiredSessions[0].id}`}>
+                                Remplir maintenant
+                            </Link>
                         </Button>
                     )}
                 </div>

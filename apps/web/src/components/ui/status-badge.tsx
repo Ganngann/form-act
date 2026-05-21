@@ -32,7 +32,7 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
       break;
     case 'PENDING_APPROVAL':
       colorClass = "bg-amber-50 text-amber-700 border-amber-200";
-      label = "En attente d'approbation";
+      label = "En attente du devis";
       break;
     case 'OFFER_SENT':
       colorClass = "bg-blue-50 text-blue-700 border-blue-200";

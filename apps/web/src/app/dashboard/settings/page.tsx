@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { API_URL } from "@/lib/config";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -140,6 +140,16 @@ export default function SettingsPage() {
         }
     };
 
+    const auditLogs: AuditEntry[] = useMemo(() => {
+        if (!profile?.auditLog) return [];
+        try {
+            return JSON.parse(profile.auditLog);
+        } catch (e) {
+            console.error("Failed to parse audit log:", e);
+            return [];
+        }
+    }, [profile?.auditLog]);
+
     if (loading) {
         return (
             <div className="flex items-center justify-center py-20">
@@ -147,8 +157,6 @@ export default function SettingsPage() {
             </div>
         )
     }
-
-    const auditLogs: AuditEntry[] = profile?.auditLog ? JSON.parse(profile.auditLog) : [];
 
     return (
         <div className="flex flex-col gap-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
