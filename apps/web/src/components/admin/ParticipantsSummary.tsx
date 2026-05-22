@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Participant } from "@/types/formation";
 
@@ -8,6 +9,16 @@ interface ParticipantsSummaryProps {
 }
 
 export function ParticipantsSummary({ participants }: ParticipantsSummaryProps) {
+    // ⚡ Bolt: Cache parsed participants data to prevent redundant parsing overhead
+    const parts = useMemo(() => {
+        if (!participants) return null;
+        try {
+            return JSON.parse(participants);
+        } catch {
+            return "error";
+        }
+    }, [participants]);
+
     if (!participants) {
         return (
             <p className="text-muted-foreground italic text-sm p-4 bg-muted/20 rounded-xl">
@@ -16,17 +27,19 @@ export function ParticipantsSummary({ participants }: ParticipantsSummaryProps) 
         );
     }
 
-    try {
-        const parts = JSON.parse(participants);
-        if (!Array.isArray(parts) || parts.length === 0) {
-            return (
-                <p className="text-muted-foreground italic text-sm p-4 bg-muted/20 rounded-xl">
-                    Aucun participant inscrit.
-                </p>
-            );
-        }
+    if (parts === "error") {
+        return <p className="text-destructive text-sm font-bold p-4 bg-red-50 rounded-xl">Erreur de format des participants</p>;
+    }
 
+    if (!Array.isArray(parts) || parts.length === 0) {
         return (
+            <p className="text-muted-foreground italic text-sm p-4 bg-muted/20 rounded-xl">
+                Aucun participant inscrit.
+            </p>
+        );
+    }
+
+    return (
             <div className="space-y-2 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
                 {parts.map((p: Participant, i: number) => {
                     const initials = ((p.firstName?.[0] || "") + (p.lastName?.[0] || "")).toUpperCase();
@@ -45,8 +58,5 @@ export function ParticipantsSummary({ participants }: ParticipantsSummaryProps) 
                     );
                 })}
             </div>
-        );
-    } catch (e) {
-        return <p className="text-destructive text-sm font-bold p-4 bg-red-50 rounded-xl">Erreur de format des participants</p>;
-    }
+    );
 }
