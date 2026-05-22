@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { Package, Wifi, FileText, Tv } from "lucide-react";
 
 interface LogisticsSummaryProps {
@@ -7,6 +8,16 @@ interface LogisticsSummaryProps {
 }
 
 export function LogisticsSummary({ logistics }: LogisticsSummaryProps) {
+    // ⚡ Bolt: Cache parsed logistics data to prevent redundant parsing overhead
+    const log = useMemo(() => {
+        if (!logistics) return null;
+        try {
+            return JSON.parse(logistics);
+        } catch {
+            return "error";
+        }
+    }, [logistics]);
+
     if (!logistics) {
         return (
             <p className="text-muted-foreground italic text-sm p-4 bg-muted/20 rounded-xl">
@@ -15,9 +26,12 @@ export function LogisticsSummary({ logistics }: LogisticsSummaryProps) {
         );
     }
 
-    try {
-        const log = JSON.parse(logistics);
-        return (
+    if (log === "error") {
+        console.error("Failed to parse logistics JSON:", logistics);
+        return <pre className="text-xs p-4 bg-red-50 text-red-600 rounded-xl">{logistics}</pre>;
+    }
+
+    return (
             <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-3">
                     <div className="bg-muted/10 p-3 rounded-xl border border-border/50">
@@ -64,9 +78,5 @@ export function LogisticsSummary({ logistics }: LogisticsSummaryProps) {
                     </div>
                 )}
             </div>
-        );
-    } catch (e) {
-        console.error("Failed to parse logistics JSON:", e);
-        return <pre className="text-xs p-4 bg-red-50 text-red-600 rounded-xl">{logistics}</pre>;
-    }
+    );
 }

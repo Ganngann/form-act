@@ -22,3 +22,7 @@
 ## 2024-05-18 - [O(N) Filtering in Calendar Rendering Loops]
 **Learning:** In heavily used hooks like `useBookingLogic` which compute disabled dates dynamically during calendar rendering, performing array `.filter()` operations on every single date evaluation creates significant CPU overhead `O(D * N)` where D=days rendered and N=total sessions/unavailabilities.
 **Action:** Use `useMemo` to pre-compute lookup maps (`sessionsMap`, `unavailabilitiesMap`) keyed by date string (e.g., `yyyy-MM-dd`). This reduces the lookup complexity to O(1) during the date evaluation loop, improving responsiveness when users switch trainers or navigate calendar months.
+
+## 2024-05-18 - [Redundant JSON Parsing in Render Loops]
+**Learning:** Components that render lists of complex data objects or display formatted text often perform dynamic evaluation or parsing inside their render cycle, e.g., `JSON.parse(session.logistics || "{}")`. When this parsing is executed synchronously on every render without memoization, it can lead to redundant CPU overhead and performance bottlenecks.
+**Action:** Extract and memoize derived calculations from properties, particularly string parsing like `JSON.parse`, using `useMemo` at the top level of the component prior to early conditional returns.
