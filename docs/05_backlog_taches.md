@@ -403,36 +403,36 @@ Cette section a été divisée en 5 groupes logiques pour permettre à plusieurs
 **Je veux** que les champs logistiques soient simplifiés dans `/dashboard/sessions/`,
 **Afin de** faciliter la saisie des besoins logistiques.
 *Critères d'Acceptation (AC) :*
-- [ ] Retirer le champ "apporté par le formateur".
-- [ ] Regrouper les champs "vidéo" et "support écrit".
+- [x] Retirer le champ "apporté par le formateur".
+- [x] Regrouper les champs "vidéo" et "support écrit".
 
 #### US-24 : Renommage du champ "Subsides FormTS"
 **En tant que** Client,
 **Je veux** un libellé clair pour la demande de subsides,
 **Afin de** comprendre immédiatement l'action.
 *Critères d'Acceptation (AC) :*
-- [ ] Remplacer "Dossier Subsides (FormTS) ?" par "Je souhaite demander un subside Incompany aupres de Form TS".
+- [x] Remplacer "Dossier Subsides (FormTS) ?" par "Je souhaite demander un subside Incompany aupres de Form TS".
 
 #### US-25 : Informations contact logistique "Jour J"
 **En tant que** Formateur et Admin,
 **Je veux** avoir les coordonnées de la personne de contact pour le jour de la formation,
 **Afin de** pouvoir la joindre facilement en cas de problème.
 *Critères d'Acceptation (AC) :*
-- [ ] Ajouter les champs "Personne de contact le jour J" et "Numéro de GSM" dans les infos logistiques.
+- [x] Ajouter les champs "Personne de contact le jour J" et "Numéro de GSM" dans les infos logistiques.
 
 #### US-26 : Registre national pour les participants
 **En tant que** Client (ou Admin),
 **Je veux** pouvoir saisir le numéro national des participants (et le Formateur le consulter via la liste d'émargement),
 **Afin de** respecter les obligations administratives pour la liste des participants.
 *Critères d'Acceptation (AC) :*
-- [ ] Ajouter un champ "Numéro national" pour chaque participant dans la liste.
+- [x] Ajouter un champ "Numéro national" pour chaque participant dans la liste.
 
 #### US-27 : Champ "Note / Points d'attention"
 **En tant que** Admin, Client ou Formateur,
 **Je veux** disposer d'un champ de note partagé sur la session de formation,
 **Afin de** communiquer des points d'attention de dernière minute.
 *Critères d'Acceptation (AC) :*
-- [ ] Ajouter un champ "Note" accessible et visible par l'Admin, le Client et le Formateur (notamment sur le dashboard).
+- [x] Ajouter un champ "Note" accessible et visible par l'Admin, le Client et le Formateur (notamment sur le dashboard).
 
 ### Groupe 5 : Dashboard Client & Bugs Divers
 
