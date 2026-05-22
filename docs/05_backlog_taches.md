@@ -441,15 +441,15 @@ Cette section a été divisée en 5 groupes logiques pour permettre à plusieurs
 **Je veux** voir la mention "en attente du devis" pour mes demandes non encore chiffrées,
 **Afin de** comprendre clairement le statut de ma demande.
 *Critères d'Acceptation (AC) :*
-- [ ] Modifier l'affichage du statut dans l'interface client pour les offres en cours de chiffrage.
+- [x] Modifier l'affichage du statut dans l'interface client pour les offres en cours de chiffrage.
 
 #### Bug-15 : Crash modification coordonnées client
 **Symptôme :** La modification des coordonnées d'un client provoque le plantage du site.
 *Critères d'Acceptation (AC) :*
-- [ ] Diagnostiquer la cause de l'erreur (frontend ou backend).
-- [ ] Corriger le plantage pour permettre la mise à jour des coordonnées.
+- [x] Diagnostiquer la cause de l'erreur (frontend ou backend).
+- [x] Corriger le plantage pour permettre la mise à jour des coordonnées.
 
 #### Bug-16 : Lien mort "Action Requise"
 **Symptôme :** Le bouton "Action Requise Vous avez 1 dossier à compléter. remplir maintenant" ne mène nulle part.
 *Critères d'Acceptation (AC) :*
-- [ ] Corriger le lien `href` ou l'action onClick du bouton pour qu'il redirige vers le bon dossier/formulaire.
+- [x] Corriger le lien `href` ou l'action onClick du bouton pour qu'il redirige vers le bon dossier/formulaire.
