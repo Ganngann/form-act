@@ -40,7 +40,7 @@ export function NextMissionCard({ mission }: NextMissionCardProps) {
                 </Badge>
                 <span className="text-blue-100 font-medium text-sm flex items-center gap-1">
                   <Clock className="h-3 w-3" />
-                  {mission.slot === 'AM' ? '09:00 - 12:30' : mission.slot === 'PM' ? '13:30 - 17:00' : '09:00 - 17:00'}
+                  {mission.slot === 'AM' ? '08:30 - 12:30' : mission.slot === 'PM' ? '13:00 - 17:00' : '08:30 - 17:00'}
                 </span>
               </div>
               <h2 className="text-3xl md:text-5xl font-black tracking-tighter leading-tight mb-2">

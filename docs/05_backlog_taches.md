@@ -328,27 +328,27 @@ Cette section a été divisée en 5 groupes logiques pour permettre à plusieurs
 **Je veux** pouvoir uploader les médias d'une formation (image mise en avant et PDF de contenu pédagogique),
 **Afin de** enrichir la formation avec des supports visuels et documentaires.
 *Critères d'Acceptation (AC) :*
-- [ ] Bouton ou lien de upload pour l'image mise en avant.
-- [ ] Bouton ou lien de upload pour le PDF pédagogique.
+- [x] Bouton ou lien de upload pour l'image mise en avant.
+- [x] Bouton ou lien de upload pour le PDF pédagogique.
 
 #### Bug-13 : Suppression d'agrément dans /admin/formations
 **Symptôme :** Dans la page `/admin/formations/`, le bouton pour supprimer un agrément ne fonctionne pas.
 *Critères d'Acceptation (AC) :*
-- [ ] Identifier la cause du non-fonctionnement du bouton.
-- [ ] Corriger l'action de suppression (frontend/backend) et rafraîchir l'interface.
+- [x] Identifier la cause du non-fonctionnement du bouton.
+- [x] Corriger l'action de suppression (frontend/backend) et rafraîchir l'interface.
 
 #### UX/Bug-14 : Navigation erreur formulaire formation
 **Symptôme :** Lors de l'édition dans `/admin/formations`, si un champ requis manque dans un autre onglet, l'erreur n'est pas visible directement.
 *Critères d'Acceptation (AC) :*
-- [ ] Forcer l'affichage de l'onglet contenant le champ invalide lors de la soumission du formulaire.
+- [x] Forcer l'affichage de l'onglet contenant le champ invalide lors de la soumission du formulaire.
 
 #### US-20 : Horaires par défaut (AM/PM)
 **En tant que** Administrateur ou Client,
 **Je veux** que les horaires des formations en demi-journée soient standardisés,
 **Afin de** ne pas devoir les retaper à chaque fois.
 *Critères d'Acceptation (AC) :*
-- [ ] Pré-remplir 8h30-12h30 pour les créneaux "AM".
-- [ ] Pré-remplir 13h00-17h00 pour les créneaux "PM".
+- [x] Pré-remplir 8h30-12h30 pour les créneaux "AM".
+- [x] Pré-remplir 13h00-17h00 pour les créneaux "PM".
 
 ### Groupe 2 : Agenda & Formateurs
 
