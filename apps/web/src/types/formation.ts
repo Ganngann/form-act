@@ -53,6 +53,7 @@ export type Participant = {
   lastName?: string;
   name?: string;
   email?: string;
+  nationalNumber?: string;
 };
 
 export type Session = {

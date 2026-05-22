@@ -28,7 +28,7 @@ export function LogisticsSummary({ logistics }: LogisticsSummaryProps) {
                         </div>
                     </div>
                     <div className="bg-muted/10 p-3 rounded-xl border border-border/50">
-                        <span className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Subsides</span>
+                        <span className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Subside Incompany (Form TS)</span>
                         <div className="flex items-center gap-2 font-bold text-gray-900">
                             <FileText className="h-4 w-4 text-primary" />
                             {log.subsidies === "yes" ? "Oui" : "Non"}
@@ -54,6 +54,22 @@ export function LogisticsSummary({ logistics }: LogisticsSummaryProps) {
                                 <p className="text-sm font-medium">{log.writingMaterial.join(", ")}</p>
                             </div>
                         )}
+                    </div>
+                )}
+
+                {(log.contactName || log.contactPhone) && (
+                    <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100 text-sm">
+                        <span className="font-bold text-blue-800 block mb-1">Contact J-J</span>
+                        <p className="text-blue-900/80 font-medium">
+                            {log.contactName} {log.contactPhone && ` - ${log.contactPhone}`}
+                        </p>
+                    </div>
+                )}
+
+                {log.note && (
+                    <div className="bg-red-50/50 p-4 rounded-xl border border-red-100 text-sm mt-3">
+                        <span className="font-bold text-red-800 block mb-1">Points d&apos;attention</span>
+                        <p className="text-red-900/80 whitespace-pre-wrap font-medium">{log.note}</p>
                     </div>
                 )}
 

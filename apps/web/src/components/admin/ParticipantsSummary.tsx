@@ -40,6 +40,7 @@ export function ParticipantsSummary({ participants }: ParticipantsSummaryProps) 
                             <div>
                                 <p className="font-bold text-sm text-gray-900">{p.firstName || p.name} {p.lastName}</p>
                                 {p.email && <p className="text-xs text-muted-foreground">{p.email}</p>}
+                                {p.nationalNumber && <p className="text-xs text-muted-foreground font-medium mt-0.5 text-gray-500">RN: {p.nationalNumber}</p>}
                             </div>
                         </div>
                     );
