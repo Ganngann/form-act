@@ -16,6 +16,8 @@ describe("TrainersController", () => {
     ensureCalendarToken: jest.fn(),
     addUnavailability: jest.fn(),
     removeUnavailability: jest.fn(),
+    addExceptionalAvailability: jest.fn(),
+    removeExceptionalAvailability: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -184,7 +186,23 @@ describe("TrainersController", () => {
   });
 
   describe("addUnavailability", () => {
-    it("should allow Owner", async () => {
+    it("should allow Owner and call service with endDate", async () => {
+      mockTrainersService.findOne.mockResolvedValue({ id: "1", userId: "u1" });
+      mockTrainersService.addUnavailability.mockResolvedValue({});
+      await controller.addUnavailability(
+        "1",
+        { date: "2024-01-01", slot: "AM", endDate: "2024-01-02" },
+        { user: { role: "TRAINER", userId: "u1" } },
+      );
+      expect(service.addUnavailability).toHaveBeenCalledWith(
+        "1",
+        "2024-01-01",
+        "AM",
+        "2024-01-02",
+      );
+    });
+
+    it("should allow Owner and call service without endDate", async () => {
       mockTrainersService.findOne.mockResolvedValue({ id: "1", userId: "u1" });
       mockTrainersService.addUnavailability.mockResolvedValue({});
       await controller.addUnavailability(
@@ -192,7 +210,12 @@ describe("TrainersController", () => {
         { date: "2024-01-01", slot: "AM" },
         { user: { role: "TRAINER", userId: "u1" } },
       );
-      expect(service.addUnavailability).toHaveBeenCalled();
+      expect(service.addUnavailability).toHaveBeenCalledWith(
+        "1",
+        "2024-01-01",
+        "AM",
+        undefined,
+      );
     });
 
     it("should deny others", async () => {
@@ -221,6 +244,50 @@ describe("TrainersController", () => {
       mockTrainersService.findOne.mockResolvedValue({ id: "1", userId: "u2" });
       await expect(
         controller.removeUnavailability("1", "unav1", {
+          user: { role: "TRAINER", userId: "u1" },
+        }),
+      ).rejects.toThrow(ForbiddenException);
+    });
+  });
+
+  describe("addExceptionalAvailability", () => {
+    it("should allow Owner", async () => {
+      mockTrainersService.findOne.mockResolvedValue({ id: "1", userId: "u1" });
+      mockTrainersService.addExceptionalAvailability = jest.fn().mockResolvedValue({});
+      await controller.addExceptionalAvailability(
+        "1",
+        { date: "2024-01-01", slot: "AM" },
+        { user: { role: "TRAINER", userId: "u1" } },
+      );
+      expect(service.addExceptionalAvailability).toHaveBeenCalled();
+    });
+
+    it("should deny others", async () => {
+      mockTrainersService.findOne.mockResolvedValue({ id: "1", userId: "u2" });
+      await expect(
+        controller.addExceptionalAvailability(
+          "1",
+          { date: "2024-01-01", slot: "AM" },
+          { user: { role: "TRAINER", userId: "u1" } },
+        ),
+      ).rejects.toThrow(ForbiddenException);
+    });
+  });
+
+  describe("removeExceptionalAvailability", () => {
+    it("should allow Owner", async () => {
+      mockTrainersService.findOne.mockResolvedValue({ id: "1", userId: "u1" });
+      mockTrainersService.removeExceptionalAvailability = jest.fn().mockResolvedValue({});
+      await controller.removeExceptionalAvailability("1", "avail1", {
+        user: { role: "TRAINER", userId: "u1" },
+      });
+      expect(service.removeExceptionalAvailability).toHaveBeenCalled();
+    });
+
+    it("should deny others", async () => {
+      mockTrainersService.findOne.mockResolvedValue({ id: "1", userId: "u2" });
+      await expect(
+        controller.removeExceptionalAvailability("1", "avail1", {
           user: { role: "TRAINER", userId: "u1" },
         }),
       ).rejects.toThrow(ForbiddenException);

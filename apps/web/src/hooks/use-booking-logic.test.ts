@@ -25,6 +25,7 @@ describe('useBookingLogic', () => {
   const mockAvailabilityParsed = {
     sessions: [{ date: '2024-01-20', slot: 'AM', status: 'CONFIRMED' }],
     unavailabilities: [],
+    availabilities: [],
     defaultAvailableDays: [1, 2, 3, 4, 5, 6], // Include Saturday (6) for Jan 20, 2024
   };
 

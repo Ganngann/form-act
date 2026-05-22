@@ -32,6 +32,12 @@ describe("TrainersService", () => {
       delete: jest.fn(),
       findUnique: jest.fn(),
     },
+    trainerAvailability: {
+      findMany: jest.fn().mockResolvedValue([]),
+      upsert: jest.fn(),
+      delete: jest.fn(),
+      findUnique: jest.fn(),
+    },
     $transaction: jest.fn((cb) => cb(mockPrismaService)),
   };
 
@@ -206,18 +212,43 @@ describe("TrainersService", () => {
   });
 
   describe("addUnavailability", () => {
-    it("should add unavailability correctly", async () => {
-      mockPrismaService.trainerUnavailability.upsert.mockResolvedValue({
-        id: "1",
-      });
+    it("should add unavailability correctly for a single date", async () => {
+      mockPrismaService.$transaction.mockResolvedValue([{ id: "1" }]);
       const res = await service.addUnavailability("t1", "2024-01-01", "AM");
-      expect(res).toEqual({ id: "1" });
-      expect(mockPrismaService.trainerUnavailability.upsert).toHaveBeenCalled();
+      expect(res).toEqual([{ id: "1" }]);
+      expect(mockPrismaService.$transaction).toHaveBeenCalled();
     });
 
-    it("should throw on invalid date", async () => {
+    it("should add unavailability correctly for a date range", async () => {
+      mockPrismaService.$transaction.mockResolvedValue([
+        { id: "1" },
+        { id: "2" },
+      ]);
+      const res = await service.addUnavailability(
+        "t1",
+        "2024-01-01",
+        "ALL_DAY",
+        "2024-01-02",
+      );
+      expect(res).toEqual([{ id: "1" }, { id: "2" }]);
+      expect(mockPrismaService.$transaction).toHaveBeenCalled();
+    });
+
+    it("should throw on invalid start date", async () => {
       await expect(
         service.addUnavailability("t1", "invalid", "AM"),
+      ).rejects.toThrow(BadRequestException);
+    });
+
+    it("should throw on invalid end date", async () => {
+      await expect(
+        service.addUnavailability("t1", "2024-01-01", "AM", "invalid"),
+      ).rejects.toThrow(BadRequestException);
+    });
+
+    it("should throw if end date is before start date", async () => {
+      await expect(
+        service.addUnavailability("t1", "2024-01-02", "AM", "2024-01-01"),
       ).rejects.toThrow(BadRequestException);
     });
   });
@@ -251,6 +282,55 @@ describe("TrainersService", () => {
         trainerId: "t2",
       });
       await expect(service.removeUnavailability("1", "t1")).rejects.toThrow(
+        BadRequestException,
+      );
+    });
+  });
+
+  describe("addExceptionalAvailability", () => {
+    it("should add availability correctly", async () => {
+      mockPrismaService.trainerAvailability.upsert.mockResolvedValue({
+        id: "1",
+      });
+      const res = await service.addExceptionalAvailability("t1", "2024-01-01", "AM");
+      expect(res).toEqual({ id: "1" });
+      expect(mockPrismaService.trainerAvailability.upsert).toHaveBeenCalled();
+    });
+
+    it("should throw on invalid date", async () => {
+      await expect(
+        service.addExceptionalAvailability("t1", "invalid", "AM"),
+      ).rejects.toThrow(BadRequestException);
+    });
+  });
+
+  describe("removeExceptionalAvailability", () => {
+    it("should remove availability correctly", async () => {
+      mockPrismaService.trainerAvailability.findUnique.mockResolvedValue({
+        id: "1",
+        trainerId: "t1",
+      });
+      mockPrismaService.trainerAvailability.delete.mockResolvedValue({
+        id: "1",
+      });
+      const res = await service.removeExceptionalAvailability("1", "t1");
+      expect(res).toEqual({ id: "1" });
+      expect(mockPrismaService.trainerAvailability.delete).toHaveBeenCalled();
+    });
+
+    it("should throw if not found", async () => {
+      mockPrismaService.trainerAvailability.findUnique.mockResolvedValue(null);
+      await expect(service.removeExceptionalAvailability("1", "t1")).rejects.toThrow(
+        BadRequestException,
+      );
+    });
+
+    it("should throw if not authorized", async () => {
+      mockPrismaService.trainerAvailability.findUnique.mockResolvedValue({
+        id: "1",
+        trainerId: "t2",
+      });
+      await expect(service.removeExceptionalAvailability("1", "t1")).rejects.toThrow(
         BadRequestException,
       );
     });
