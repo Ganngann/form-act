@@ -53,14 +53,19 @@ export class TrainersController {
   @Post(":id/unavailability")
   async addUnavailability(
     @Param("id") id: string,
-    @Body() data: { date: string; slot: string },
+    @Body() data: { date: string; slot: string; endDate?: string },
     @Request() req,
   ) {
     const trainer = await this.trainersService.findOne(id);
     if (req.user.role !== "ADMIN" && trainer.userId !== req.user.userId) {
       throw new ForbiddenException("Access denied");
     }
-    return this.trainersService.addUnavailability(id, data.date, data.slot);
+    return this.trainersService.addUnavailability(
+      id,
+      data.date,
+      data.slot,
+      data.endDate,
+    );
   }
 
   @UseGuards(AuthGuard("jwt"))
@@ -75,6 +80,34 @@ export class TrainersController {
       throw new ForbiddenException("Access denied");
     }
     return this.trainersService.removeUnavailability(unavailabilityId, id);
+  }
+
+  @UseGuards(AuthGuard("jwt"))
+  @Post(":id/exceptional-availability")
+  async addExceptionalAvailability(
+    @Param("id") id: string,
+    @Body() data: { date: string; slot: string },
+    @Request() req,
+  ) {
+    const trainer = await this.trainersService.findOne(id);
+    if (req.user.role !== "ADMIN" && trainer.userId !== req.user.userId) {
+      throw new ForbiddenException("Access denied");
+    }
+    return this.trainersService.addExceptionalAvailability(id, data.date, data.slot);
+  }
+
+  @UseGuards(AuthGuard("jwt"))
+  @Delete(":id/exceptional-availability/:availabilityId")
+  async removeExceptionalAvailability(
+    @Param("id") id: string,
+    @Param("availabilityId") availabilityId: string,
+    @Request() req,
+  ) {
+    const trainer = await this.trainersService.findOne(id);
+    if (req.user.role !== "ADMIN" && trainer.userId !== req.user.userId) {
+      throw new ForbiddenException("Access denied");
+    }
+    return this.trainersService.removeExceptionalAvailability(availabilityId, id);
   }
 
   @UseGuards(AuthGuard("jwt"))

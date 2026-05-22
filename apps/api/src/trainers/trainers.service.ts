@@ -219,6 +219,10 @@ export class TrainersService {
       trainerId,
     };
 
+    const availWhere: Prisma.TrainerAvailabilityWhereInput = {
+      trainerId,
+    };
+
     if (month) {
       const [year, monthNum] = month.split("-").map(Number);
       if (!isNaN(year) && !isNaN(monthNum)) {
@@ -230,6 +234,10 @@ export class TrainersService {
           lte: endDate,
         };
         unavailWhere.date = {
+          gte: startDate,
+          lte: endDate,
+        };
+        availWhere.date = {
           gte: startDate,
           lte: endDate,
         };
@@ -248,9 +256,13 @@ export class TrainersService {
         gte: today,
         lte: defaultEndDate,
       };
+      availWhere.date = {
+        gte: today,
+        lte: defaultEndDate,
+      };
     }
 
-    const [sessions, unavailabilities, trainer] = await Promise.all([
+    const [sessions, unavailabilities, availabilities, trainer] = await Promise.all([
       this.prisma.session.findMany({
         where,
         select: {
@@ -274,6 +286,14 @@ export class TrainersService {
           slot: true,
         },
       }),
+      this.prisma.trainerAvailability.findMany({
+        where: availWhere,
+        select: {
+          id: true,
+          date: true,
+          slot: true,
+        },
+      }),
       this.prisma.formateur.findUnique({
         where: { id: trainerId },
         select: { defaultAvailableDays: true },
@@ -283,6 +303,7 @@ export class TrainersService {
     return {
       sessions,
       unavailabilities,
+      availabilities,
       defaultAvailableDays: trainer?.defaultAvailableDays || "[1,2,3,4,5]",
     };
   }
@@ -319,28 +340,57 @@ export class TrainersService {
     });
   }
 
-  async addUnavailability(trainerId: string, dateStr: string, slot: string) {
-    const date = new Date(dateStr);
-    if (isNaN(date.getTime())) {
-      throw new BadRequestException("Invalid date format");
+  async addUnavailability(
+    trainerId: string,
+    dateStr: string,
+    slot: string,
+    endDateStr?: string,
+  ) {
+    const startDate = new Date(dateStr);
+    if (isNaN(startDate.getTime())) {
+      throw new BadRequestException("Invalid start date format");
     }
-    date.setHours(0, 0, 0, 0);
+    startDate.setHours(0, 0, 0, 0);
 
-    return this.prisma.trainerUnavailability.upsert({
-      where: {
-        trainerId_date_slot: {
-          trainerId,
-          date,
-          slot,
-        },
-      },
-      update: {},
-      create: {
-        trainerId,
-        date,
-        slot,
-      },
-    });
+    let endDate = startDate;
+    if (endDateStr) {
+      endDate = new Date(endDateStr);
+      if (isNaN(endDate.getTime())) {
+        throw new BadRequestException("Invalid end date format");
+      }
+      endDate.setHours(0, 0, 0, 0);
+
+      if (endDate < startDate) {
+        throw new BadRequestException("End date must be after start date");
+      }
+    }
+
+    const datesToBlock: Date[] = [];
+    const currentDate = new Date(startDate);
+    while (currentDate <= endDate) {
+      datesToBlock.push(new Date(currentDate));
+      currentDate.setDate(currentDate.getDate() + 1);
+    }
+
+    return this.prisma.$transaction(
+      datesToBlock.map((date) =>
+        this.prisma.trainerUnavailability.upsert({
+          where: {
+            trainerId_date_slot: {
+              trainerId,
+              date,
+              slot,
+            },
+          },
+          update: {},
+          create: {
+            trainerId,
+            date,
+            slot,
+          },
+        }),
+      ),
+    );
   }
 
   async removeUnavailability(id: string, trainerId: string) {
@@ -359,6 +409,54 @@ export class TrainersService {
     }
 
     return this.prisma.trainerUnavailability.delete({
+      where: { id },
+    });
+  }
+
+  async addExceptionalAvailability(
+    trainerId: string,
+    dateStr: string,
+    slot: string,
+  ) {
+    const date = new Date(dateStr);
+    if (isNaN(date.getTime())) {
+      throw new BadRequestException("Invalid date format");
+    }
+    date.setHours(0, 0, 0, 0);
+
+    return this.prisma.trainerAvailability.upsert({
+      where: {
+        trainerId_date_slot: {
+          trainerId,
+          date,
+          slot,
+        },
+      },
+      update: {},
+      create: {
+        trainerId,
+        date,
+        slot,
+      },
+    });
+  }
+
+  async removeExceptionalAvailability(id: string, trainerId: string) {
+    const avail = await this.prisma.trainerAvailability.findUnique({
+      where: { id },
+    });
+
+    if (!avail) {
+      throw new BadRequestException("Availability not found");
+    }
+
+    if (avail.trainerId !== trainerId) {
+      throw new BadRequestException(
+        "Not authorized to remove this availability",
+      );
+    }
+
+    return this.prisma.trainerAvailability.delete({
       where: { id },
     });
   }

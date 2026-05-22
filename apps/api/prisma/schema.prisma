@@ -27,7 +27,7 @@ model Client {
   vatNumber   String    @unique
   companyName String
   address     String
-  auditLog    String?   // JSON string: History of profile changes
+  auditLog    String? // JSON string: History of profile changes
   userId      String    @unique
   user        User      @relation(fields: [userId], references: [id])
   sessions    Session[]
@@ -35,32 +35,44 @@ model Client {
 }
 
 model Formateur {
-  id                 String      @id @default(uuid())
-  firstName          String
-  lastName           String
-  email              String      @unique
-  address            String?
-  userId             String?     @unique
-  user               User?       @relation(fields: [userId], references: [id])
-  predilectionZones  Zone[]      @relation("Predilection")
-  expertiseZones     Zone[]      @relation("Expertise")
-  authorizedFormations Formation[] @relation("AuthorizedTrainers")
-  sessions           Session[]
-  bio                String?     // @db.LongText
-  avatarUrl         String?
-  calendarToken     String?     @unique
-  isActive           Boolean     @default(true)
-  defaultAvailableDays String?   // JSON string: list of active weekday indices, e.g., "[1,2,3,4,5]"
-  unavailabilities   TrainerUnavailability[]
+  id                   String                  @id @default(uuid())
+  firstName            String
+  lastName             String
+  email                String                  @unique
+  address              String?
+  userId               String?                 @unique
+  user                 User?                   @relation(fields: [userId], references: [id])
+  predilectionZones    Zone[]                  @relation("Predilection")
+  expertiseZones       Zone[]                  @relation("Expertise")
+  authorizedFormations Formation[]             @relation("AuthorizedTrainers")
+  sessions             Session[]
+  bio                  String? // @db.LongText
+  avatarUrl            String?
+  calendarToken        String?                 @unique
+  isActive             Boolean                 @default(true)
+  defaultAvailableDays String? // JSON string: list of active weekday indices, e.g., "[1,2,3,4,5]"
+  unavailabilities     TrainerUnavailability[]
+  availabilities       TrainerAvailability[]
+}
+
+model TrainerAvailability {
+  id        String    @id @default(uuid())
+  trainerId String
+  trainer   Formateur @relation(fields: [trainerId], references: [id])
+  date      DateTime
+  slot      String // AM, PM, ALL_DAY
+  createdAt DateTime  @default(now())
+
+  @@unique([trainerId, date, slot])
 }
 
 model TrainerUnavailability {
-  id          String    @id @default(uuid())
-  trainerId   String
-  trainer     Formateur @relation(fields: [trainerId], references: [id])
-  date        DateTime
-  slot        String    // AM, PM, ALL_DAY
-  createdAt   DateTime  @default(now())
+  id        String    @id @default(uuid())
+  trainerId String
+  trainer   Formateur @relation(fields: [trainerId], references: [id])
+  date      DateTime
+  slot      String // AM, PM, ALL_DAY
+  createdAt DateTime  @default(now())
 
   @@unique([trainerId, date, slot])
 }
@@ -82,16 +94,16 @@ model Category {
 model Formation {
   id                 String      @id @default(uuid())
   title              String      @unique
-  description        String      // @db.LongText
+  description        String // @db.LongText
   level              String
   duration           String
   durationType       String      @default("HALF_DAY")
-  programLink        String?     // URL to the PDF program
-  price              Decimal?    // Standard amount in Euros (HTVA)
-  methodology        String?     // @db.LongText
-  inclusions         String?     // @db.LongText
-  agreementCodes     String?     // JSON string: List of agreement codes [{ region: "Wallonie", code: "..." }]
-  imageUrl           String?     // URL of illustration image
+  programLink        String? // URL to the PDF program
+  price              Decimal? // Standard amount in Euros (HTVA)
+  methodology        String? // @db.LongText
+  inclusions         String? // @db.LongText
+  agreementCodes     String? // JSON string: List of agreement codes [{ region: "Wallonie", code: "..." }]
+  imageUrl           String? // URL of illustration image
   isExpertise        Boolean     @default(false)
   authorizedTrainers Formateur[] @relation("AuthorizedTrainers")
   categoryId         String?
@@ -101,27 +113,27 @@ model Formation {
 }
 
 model Session {
-  id          String    @id @default(uuid())
-  createdAt   DateTime  @default(now())
+  id          String     @id @default(uuid())
+  createdAt   DateTime   @default(now())
   date        DateTime
   slot        String
   formationId String
-  formation   Formation @relation(fields: [formationId], references: [id])
+  formation   Formation  @relation(fields: [formationId], references: [id])
   trainerId   String?
   trainer     Formateur? @relation(fields: [trainerId], references: [id])
-  status      String    @default("PENDING_APPROVAL")
-  price       Decimal?  // Negotiated price for this specific session (HTVA)
+  status      String     @default("PENDING_APPROVAL")
+  price       Decimal? // Negotiated price for this specific session (HTVA)
   clientId    String?
-  client      Client?   @relation(fields: [clientId], references: [id])
+  client      Client?    @relation(fields: [clientId], references: [id])
 
   // New fields for Workflow Status
-  location     String?   // Address of the session (can differ from client address)
-  logistics    String?   // JSON string: { access, wifi, videoMaterial, etc. }
-  isLogisticsOpen Boolean @default(false) // Allows client edits even if < J-7
-  participants String?   // JSON string: [ { name, email }, ... ]
-  proofUrl     String?   // URL to the signed attendance sheet
-  billedAt     DateTime? // When the session was marked as billed
-  billingData  String?   // JSON string: Snapshot of financial data (basePrice, adjustment, finalPrice, etc.)
+  location        String? // Address of the session (can differ from client address)
+  logistics       String? // JSON string: { access, wifi, videoMaterial, etc. }
+  isLogisticsOpen Boolean   @default(false) // Allows client edits even if < J-7
+  participants    String? // JSON string: [ { name, email }, ... ]
+  proofUrl        String? // URL to the signed attendance sheet
+  billedAt        DateTime? // When the session was marked as billed
+  billingData     String? // JSON string: Snapshot of financial data (basePrice, adjustment, finalPrice, etc.)
 }
 
 model NotificationLog {
@@ -131,12 +143,12 @@ model NotificationLog {
   status    String
   sentAt    DateTime @default(now())
   error     String?
-  metadata  String?  // JSON string
+  metadata  String? // JSON string
 }
 
 model SiteConfiguration {
   key       String   @id
-  value     String   // @db.LongText
+  value     String // @db.LongText
   updatedAt DateTime @updatedAt
 }
 
@@ -144,7 +156,7 @@ model EmailTemplate {
   id        String   @id @default(uuid())
   type      String   @unique
   subject   String
-  body      String   // @db.LongText
-  variables String?  // @db.LongText
+  body      String // @db.LongText
+  variables String? // @db.LongText
   updatedAt DateTime @updatedAt
 }

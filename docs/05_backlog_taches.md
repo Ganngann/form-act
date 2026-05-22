@@ -357,14 +357,14 @@ Cette section a été divisée en 5 groupes logiques pour permettre à plusieurs
 **Je veux** pouvoir ajouter une longue plage d'indisponibilité (du [Date A] au [Date B]),
 **Afin de** ne pas avoir à bloquer chaque jour individuellement pour des vacances ou de longues absences.
 *Critères d'Acceptation (AC) :*
-- [ ] Possibilité de sélectionner une date de début et une date de fin pour une indisponibilité.
+- [x] Possibilité de sélectionner une date de début et une date de fin pour une indisponibilité.
 
 #### US-19 : Agenda Formateur - Disponibilités exceptionnelles
 **En tant que** Formateur,
 **Je veux** pouvoir ajouter des disponibilités exceptionnelles en dehors de mon horaire de base,
 **Afin de** pouvoir me rendre disponible ponctuellement sur des jours où je ne travaille pas habituellement.
 *Critères d'Acceptation (AC) :*
-- [ ] Possibilité d'ajouter des créneaux de disponibilité ponctuelle.
+- [x] Possibilité d'ajouter des créneaux de disponibilité ponctuelle.
 
 ### Groupe 3 : Expérience Checkout & Inscription
 
