@@ -26,8 +26,9 @@ export function useBookingLogic({ formation }: UseBookingLogicProps) {
   const [availability, setAvailability] = useState<{
       sessions: Session[],
       unavailabilities: Unavailability[],
+      availabilities: Unavailability[],
       defaultAvailableDays: number[]
-  }>({ sessions: [], unavailabilities: [], defaultAvailableDays: [1,2,3,4,5] })
+  }>({ sessions: [], unavailabilities: [], availabilities: [], defaultAvailableDays: [1,2,3,4,5] })
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined)
   const [selectedSlot, setSelectedSlot] = useState<string>("")
 
@@ -54,7 +55,7 @@ export function useBookingLogic({ formation }: UseBookingLogicProps) {
     setLoadingTrainers(true)
     setTrainers([])
     setSelectedTrainer("")
-    setAvailability({ sessions: [], unavailabilities: [], defaultAvailableDays: [1,2,3,4,5] })
+    setAvailability({ sessions: [], unavailabilities: [], availabilities: [], defaultAvailableDays: [1,2,3,4,5] })
     setSelectedDate(undefined)
 
     let url = `${API_URL}/dispatcher/trainers?zoneId=${selectedZone}&formationId=${formation.id}`
@@ -76,9 +77,10 @@ export function useBookingLogic({ formation }: UseBookingLogicProps) {
   }, [selectedZone, formation.isExpertise, formation.id])
 
   // ⚡ Bolt: Memoize availability maps by date to prevent O(N) filtering inside calendar rendering loops
-  const { sessionsMap, unavailabilitiesMap } = useMemo(() => {
+  const { sessionsMap, unavailabilitiesMap, availabilitiesMap } = useMemo(() => {
     const sMap: Record<string, Session[]> = {};
     const uMap: Record<string, Unavailability[]> = {};
+    const aMap: Record<string, Unavailability[]> = {};
 
     (availability.sessions || []).forEach(s => {
       const ymd = s.date.substring(0, 10);
@@ -92,22 +94,28 @@ export function useBookingLogic({ formation }: UseBookingLogicProps) {
       uMap[ymd].push(u);
     });
 
-    return { sessionsMap: sMap, unavailabilitiesMap: uMap };
-  }, [availability.sessions, availability.unavailabilities]);
+    (availability.availabilities || []).forEach(a => {
+      const ymd = a.date.substring(0, 10);
+      if (!aMap[ymd]) aMap[ymd] = [];
+      aMap[ymd].push(a);
+    });
+
+    return { sessionsMap: sMap, unavailabilitiesMap: uMap, availabilitiesMap: aMap };
+  }, [availability.sessions, availability.unavailabilities, availability.availabilities]);
 
   useEffect(() => {
     if (!selectedTrainer) return
 
     // Manual handling: No availability check
     if (selectedTrainer === 'manual') {
-        setAvailability({ sessions: [], unavailabilities: [], defaultAvailableDays: [1,2,3,4,5] });
+        setAvailability({ sessions: [], unavailabilities: [], availabilities: [], defaultAvailableDays: [1,2,3,4,5] });
         setSelectedDate(undefined);
         setSelectedSlot("");
         return;
     }
 
     setLoadingAvailability(true)
-    setAvailability({ sessions: [], unavailabilities: [], defaultAvailableDays: [1,2,3,4,5] })
+    setAvailability({ sessions: [], unavailabilities: [], availabilities: [], defaultAvailableDays: [1,2,3,4,5] })
     setSelectedDate(undefined)
     setSelectedSlot("")
 
@@ -117,6 +125,7 @@ export function useBookingLogic({ formation }: UseBookingLogicProps) {
         setAvailability({
             sessions: data.sessions || [],
             unavailabilities: data.unavailabilities || [],
+            availabilities: data.availabilities || [],
             defaultAvailableDays: typeof data.defaultAvailableDays === "string" ? JSON.parse(data.defaultAvailableDays) : data.defaultAvailableDays || [1,2,3,4,5],
         })
         setLoadingAvailability(false)
@@ -136,13 +145,25 @@ export function useBookingLogic({ formation }: UseBookingLogicProps) {
     // If manual request, all future dates are available
     if (selectedTrainer === 'manual') return false;
 
-    // Check default days
-    const dayOfWeek = date.getDay();
-    if (availability.defaultAvailableDays && !availability.defaultAvailableDays.includes(dayOfWeek)) return true;
-
     const ymd = format(date, 'yyyy-MM-dd')
     const sessionsOnDate = sessionsMap[ymd] || []
     const unavailabilitiesOnDate = unavailabilitiesMap[ymd] || []
+    const availabilitiesOnDate = availabilitiesMap[ymd] || []
+
+    const hasAMAvail = availabilitiesOnDate.some(a => a.slot === 'AM' || a.slot === 'ALL_DAY');
+    const hasPMAvail = availabilitiesOnDate.some(a => a.slot === 'PM' || a.slot === 'ALL_DAY');
+
+    // Check default days, but allow override by exceptional availability
+    const dayOfWeek = date.getDay();
+    const isDefaultDay = availability.defaultAvailableDays && availability.defaultAvailableDays.includes(dayOfWeek);
+
+    if (!isDefaultDay) {
+        if (formation.durationType === 'FULL_DAY') {
+             if (!(hasAMAvail && hasPMAvail)) return true;
+        } else {
+             if (!hasAMAvail && !hasPMAvail) return true;
+        }
+    }
 
     if (unavailabilitiesOnDate.some(u => u.slot === 'ALL_DAY')) return true;
 
@@ -155,6 +176,15 @@ export function useBookingLogic({ formation }: UseBookingLogicProps) {
         if (sessionsOnDate.some(s => s.slot === 'ALL_DAY')) return true;
         const hasAM = sessionsOnDate.some(s => s.slot === 'AM') || hasAMUnavail;
         const hasPM = sessionsOnDate.some(s => s.slot === 'PM') || hasPMUnavail;
+
+        // If it's a non-default day, we only consider it disabled if the SPECIFIC available slot is taken
+        if (!isDefaultDay) {
+            const amTaken = !hasAMAvail || hasAM;
+            const pmTaken = !hasPMAvail || hasPM;
+            if (amTaken && pmTaken) return true;
+            return false;
+        }
+
         if (hasAM && hasPM) return true;
     }
     return false;
@@ -179,6 +209,7 @@ export function useBookingLogic({ formation }: UseBookingLogicProps) {
       const ymd = format(selectedDate, 'yyyy-MM-dd')
       const sessionsOnDate = sessionsMap[ymd] || []
       const unavailabilitiesOnDate = unavailabilitiesMap[ymd] || []
+      const availabilitiesOnDate = availabilitiesMap[ymd] || []
 
       const slots = [];
       const hasAMSession = sessionsOnDate.some(s => s.slot === 'AM');
@@ -186,8 +217,14 @@ export function useBookingLogic({ formation }: UseBookingLogicProps) {
       const hasAMUnavail = unavailabilitiesOnDate.some(u => u.slot === 'AM');
       const hasPMUnavail = unavailabilitiesOnDate.some(u => u.slot === 'PM');
 
-      if (!hasAMSession && !hasAMUnavail) slots.push('AM');
-      if (!hasPMSession && !hasPMUnavail) slots.push('PM');
+      const hasAMAvail = availabilitiesOnDate.some(a => a.slot === 'AM' || a.slot === 'ALL_DAY');
+      const hasPMAvail = availabilitiesOnDate.some(a => a.slot === 'PM' || a.slot === 'ALL_DAY');
+
+      const dayOfWeek = selectedDate.getDay();
+      const isDefaultDay = availability.defaultAvailableDays && availability.defaultAvailableDays.includes(dayOfWeek);
+
+      if (!hasAMSession && !hasAMUnavail && (isDefaultDay || hasAMAvail)) slots.push('AM');
+      if (!hasPMSession && !hasPMUnavail && (isDefaultDay || hasPMAvail)) slots.push('PM');
 
       return slots;
   }
