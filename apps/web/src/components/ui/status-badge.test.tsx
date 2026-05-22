@@ -32,6 +32,11 @@ describe('StatusBadge', () => {
     expect(container.firstChild).toHaveClass('bg-indigo-50');
   });
 
+  it('renders localized status for PENDING_APPROVAL', () => {
+    render(<StatusBadge status="PENDING_APPROVAL" />);
+    expect(screen.getByText('En attente du devis')).toBeDefined();
+  });
+
   it('handles unknown status gracefully', () => {
     // @ts-ignore
     render(<StatusBadge status="UNKNOWN" />);
