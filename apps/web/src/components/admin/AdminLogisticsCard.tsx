@@ -18,7 +18,7 @@ interface AdminLogisticsCardProps {
     session: any;
 }
 
-const VIDEO_OPTIONS = ["Projecteur", "Écran TV", "Apporté par le formateur"];
+const VIDEO_OPTIONS = ["Projecteur", "Écran TV"];
 const WRITING_OPTIONS = ["Flipchart", "Marqueurs", "Tableau blanc"];
 
 export function AdminLogisticsCard({ session }: AdminLogisticsCardProps) {
@@ -31,9 +31,9 @@ export function AdminLogisticsCard({ session }: AdminLogisticsCardProps) {
     try {
         initialLogistics = session.logistics
             ? JSON.parse(session.logistics)
-            : { wifi: null, subsidies: null, videoMaterial: [], writingMaterial: [], accessDetails: "" };
+            : { wifi: null, subsidies: null, videoMaterial: [], writingMaterial: [], accessDetails: "", contactName: "", contactPhone: "", note: "" };
     } catch {
-        initialLogistics = { wifi: null, subsidies: null, videoMaterial: [], writingMaterial: [], accessDetails: "" };
+        initialLogistics = { wifi: null, subsidies: null, videoMaterial: [], writingMaterial: [], accessDetails: "", contactName: "", contactPhone: "", note: "" };
     }
 
     const [location, setLocation] = useState(session.location || "");
@@ -42,6 +42,9 @@ export function AdminLogisticsCard({ session }: AdminLogisticsCardProps) {
     const [videoMaterial, setVideoMaterial] = useState<string[]>(initialLogistics.videoMaterial || []);
     const [writingMaterial, setWritingMaterial] = useState<string[]>(initialLogistics.writingMaterial || []);
     const [accessDetails, setAccessDetails] = useState(initialLogistics.accessDetails || "");
+    const [contactName, setContactName] = useState(initialLogistics.contactName || "");
+    const [contactPhone, setContactPhone] = useState(initialLogistics.contactPhone || "");
+    const [note, setNote] = useState(initialLogistics.note || "");
     const [sending, setSending] = useState(false);
     const [sent, setSent] = useState(false);
 
@@ -73,7 +76,10 @@ export function AdminLogisticsCard({ session }: AdminLogisticsCardProps) {
             subsidies,
             videoMaterial,
             writingMaterial,
-            accessDetails
+            accessDetails,
+            contactName,
+            contactPhone,
+            note
         };
 
         try {
@@ -199,6 +205,27 @@ export function AdminLogisticsCard({ session }: AdminLogisticsCardProps) {
                             </div>
                         </div>
 
+
+                        {/* Contact info */}
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground ml-1">Personne de contact le jour J</Label>
+                                <Input
+                                    value={contactName}
+                                    onChange={(e) => setContactName(e.target.value)}
+                                    placeholder="Nom du contact"
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground ml-1">Numéro de GSM</Label>
+                                <Input
+                                    value={contactPhone}
+                                    onChange={(e) => setContactPhone(e.target.value)}
+                                    placeholder="Numéro de téléphone"
+                                />
+                            </div>
+                        </div>
+
                         {/* Wifi & Subsides - Radio Groups */}
                         <div className="grid grid-cols-2 gap-4">
                             <div className="bg-gray-50 p-3 rounded-2xl border border-gray-100 space-y-2">
@@ -216,7 +243,7 @@ export function AdminLogisticsCard({ session }: AdminLogisticsCardProps) {
                             </div>
 
                             <div className="bg-gray-50 p-3 rounded-2xl border border-gray-100 space-y-2">
-                                <Label className="font-bold text-sm flex items-center gap-2"><FileText className="h-4 w-4" /> Subsides</Label>
+                                <Label className="font-bold text-sm flex items-center gap-2"><FileText className="h-4 w-4" /> Je souhaite demander un subside Incompany aupres de Form TS</Label>
                                 <RadioGroup value={subsidies || ""} onValueChange={(val: "yes" | "no") => setSubsidies(val)}>
                                     <div className="flex items-center space-x-2">
                                         <RadioGroupItem value="yes" id="subsidies-yes" />
@@ -230,9 +257,9 @@ export function AdminLogisticsCard({ session }: AdminLogisticsCardProps) {
                             </div>
                         </div>
 
-                        {/* Material Vidéo */}
+                        {/* Matériel */}
                         <div className="space-y-3">
-                            <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground ml-1">Matériel Vidéo</Label>
+                            <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground ml-1">Matériel</Label>
                             <div className="flex flex-wrap gap-2">
                                 <Badge
                                     variant={videoMaterial.includes('NONE') ? "destructive" : "outline"}
@@ -254,13 +281,6 @@ export function AdminLogisticsCard({ session }: AdminLogisticsCardProps) {
                                         {item}
                                     </Badge>
                                 ))}
-                            </div>
-                        </div>
-
-                        {/* Material Écriture */}
-                        <div className="space-y-3">
-                            <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground ml-1">Matériel d&apos;écriture</Label>
-                            <div className="flex flex-wrap gap-2">
                                 {WRITING_OPTIONS.map(item => (
                                     <Badge
                                         key={item}
@@ -286,6 +306,17 @@ export function AdminLogisticsCard({ session }: AdminLogisticsCardProps) {
                                 className="rounded-2xl border-gray-100 bg-gray-50/50 min-h-[100px] font-medium"
                             />
                         </div>
+
+                        <div className="space-y-2">
+                            <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground ml-1">Note / Points d&apos;attention</Label>
+                            <Textarea
+                                value={note}
+                                onChange={(e) => setNote(e.target.value)}
+                                placeholder="Allergies, spécificités d&apos;accès de dernière minute, consignes particulières..."
+                                className="rounded-2xl border-red-100 bg-red-50/50 min-h-[100px] font-medium"
+                            />
+                        </div>
+
                     </div>
                 )}
             </CardContent>

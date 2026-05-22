@@ -33,6 +33,7 @@ const participantSchema = z.object({
     firstName: z.string().optional(),
     lastName: z.string().optional(),
     email: z.string().email("Email invalide").or(z.literal("")).optional(),
+    nationalNumber: z.string().optional(),
 });
 
 const logisticsSchema = z.object({
@@ -42,6 +43,9 @@ const logisticsSchema = z.object({
     wifi: z.enum(["yes", "no"]).nullable().optional().or(z.literal("")),
     subsidies: z.enum(["yes", "no"]).nullable().optional().or(z.literal("")),
     accessDetails: z.string().optional(),
+    contactName: z.string().optional(),
+    contactPhone: z.string().optional(),
+    note: z.string().optional(),
     participants: z.array(participantSchema).optional(),
 });
 
@@ -75,7 +79,10 @@ export function SessionLogisticsManager({ session }: { session: Session }) {
             wifi: initialLogistics.wifi || undefined, // undefined for radio group reset
             subsidies: initialLogistics.subsidies || undefined,
             accessDetails: initialLogistics.accessDetails || "",
-            participants: initialParticipants.length > 0 ? initialParticipants : [{ firstName: "", lastName: "", email: "" }],
+            contactName: initialLogistics.contactName || "",
+            contactPhone: initialLogistics.contactPhone || "",
+            note: initialLogistics.note || "",
+            participants: initialParticipants.length > 0 ? initialParticipants : [{ firstName: "", lastName: "", email: "", nationalNumber: "" }],
         },
     });
 
@@ -132,6 +139,9 @@ export function SessionLogisticsManager({ session }: { session: Session }) {
                 wifi: data.wifi,
                 subsidies: data.subsidies,
                 accessDetails: data.accessDetails,
+                contactName: data.contactName,
+                contactPhone: data.contactPhone,
+                note: data.note,
             };
 
             const res = await fetch(`${API_URL}/sessions/${session.id}`, {
@@ -272,6 +282,20 @@ export function SessionLogisticsManager({ session }: { session: Session }) {
                                             </div>
                                         </div>
 
+                                        {initialLogistics.contactName && (
+                                            <div className="flex items-center gap-2 pt-2 border-t border-border/50">
+                                                <span className="text-[10px] font-black text-muted-foreground uppercase opacity-60">Contact J-J:</span>
+                                                <span className="text-sm font-bold">{initialLogistics.contactName} {initialLogistics.contactPhone ? `(${initialLogistics.contactPhone})` : ''}</span>
+                                            </div>
+                                        )}
+
+                                        {initialLogistics.note && (
+                                            <div className="pt-3 border-t border-border/50 mt-3">
+                                                <span className="text-[10px] font-black text-destructive uppercase tracking-widest block mb-1">Points d&apos;attention:</span>
+                                                <p className="font-medium text-destructive/90 leading-relaxed italic">&quot;{initialLogistics.note}&quot;</p>
+                                            </div>
+                                        )}
+
                                         {initialLogistics.accessDetails && (
                                             <div className="pt-3 border-t border-border/50 mt-3">
                                                 <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-1">Détails d&apos;accès:</span>
@@ -301,6 +325,7 @@ export function SessionLogisticsManager({ session }: { session: Session }) {
                                                 <div className="flex flex-col">
                                                     <span className="font-bold text-foreground leading-none">{p.firstName || p.name} {p.lastName}</span>
                                                     {p.email && <span className="text-[10px] font-medium text-muted-foreground tracking-tight">{p.email}</span>}
+                                                    {p.nationalNumber && <span className="text-[10px] font-medium text-muted-foreground tracking-tight mt-0.5">RN: {p.nationalNumber}</span>}
                                                 </div>
                                             </li>
                                         ))}
@@ -365,8 +390,8 @@ export function SessionLogisticsManager({ session }: { session: Session }) {
                                         <Label htmlFor="video-NONE" className="font-bold text-gray-700">Aucun matériel disponible sur place</Label>
                                     </div>
 
-                                    <Label className="text-xs uppercase text-muted-foreground">Vidéo</Label>
-                                    {["Projecteur", "Écran TV", "Apporté par le formateur"].map((item) => (
+                                    <Label className="text-xs uppercase text-muted-foreground">Matériel</Label>
+                                    {["Projecteur", "Écran TV"].map((item) => (
                                         <div key={item} className="flex items-center space-x-2">
                                             <Checkbox
                                                 id={`video-${item}`}
@@ -377,10 +402,6 @@ export function SessionLogisticsManager({ session }: { session: Session }) {
                                             <Label htmlFor={`video-${item}`} className="font-normal">{item}</Label>
                                         </div>
                                     ))}
-                                </div>
-
-                                <div className="space-y-3 border p-3 rounded-md">
-                                    <Label className="text-xs uppercase text-muted-foreground">Support Écrit</Label>
                                     {["Flipchart", "Marqueurs", "Tableau blanc"].map((item) => (
                                         <div key={item} className="flex items-center space-x-2">
                                             <Checkbox
@@ -416,7 +437,7 @@ export function SessionLogisticsManager({ session }: { session: Session }) {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label>Dossier Subsides (FormTS) ? *</Label>
+                                    <Label>Je souhaite demander un subside Incompany aupres de Form TS *</Label>
                                     <RadioGroup
                                         onValueChange={(val) => form.setValue("subsidies", val as "yes" | "no")}
                                         value={form.watch("subsidies") || ""}
@@ -435,6 +456,19 @@ export function SessionLogisticsManager({ session }: { session: Session }) {
                             </div>
                         </div>
 
+
+                        {/* Contact info */}
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="contactName">Personne de contact le jour J</Label>
+                                <Input id="contactName" {...form.register("contactName")} placeholder="Nom du contact" />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="contactPhone">Numéro de GSM</Label>
+                                <Input id="contactPhone" {...form.register("contactPhone")} placeholder="Numéro de téléphone" />
+                            </div>
+                        </div>
+
                         {/* Access Details */}
                         <div className="space-y-2">
                             <Label htmlFor="accessDetails">Logistique d&apos;accès</Label>
@@ -445,11 +479,22 @@ export function SessionLogisticsManager({ session }: { session: Session }) {
                             />
                         </div>
 
+
+                        {/* Note / Points d'attention */}
+                        <div className="space-y-2">
+                            <Label htmlFor="note">Note / Points d&apos;attention</Label>
+                            <Textarea
+                                id="note"
+                                {...form.register("note")}
+                                placeholder="Allergies, spécificités d&apos;accès de dernière minute, consignes particulières..."
+                            />
+                        </div>
+
                         {/* Participants */}
                         <div className="space-y-4">
                             <div className="flex items-center justify-between">
                                 <Label className="text-base">Participants *</Label>
-                                <Button type="button" variant="outline" size="sm" onClick={() => append({ firstName: "", lastName: "", email: "" })}>
+                                <Button type="button" variant="outline" size="sm" onClick={() => append({ firstName: "", lastName: "", email: "", nationalNumber: "" })}>
                                     <Plus className="h-4 w-4 mr-2" />
                                     Ajouter
                                 </Button>
@@ -476,6 +521,9 @@ export function SessionLogisticsManager({ session }: { session: Session }) {
                                                 {form.formState.errors.participants?.[index]?.email && (
                                                     <p className="text-xs text-red-500">{form.formState.errors.participants[index]?.email?.message}</p>
                                                 )}
+                                            </div>
+                                            <div className="space-y-1">
+                                                <Input {...form.register(`participants.${index}.nationalNumber`)} placeholder="N° National" aria-label="Numéro national" />
                                             </div>
                                         </div>
                                         <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)} disabled={fields.length === 1} aria-label="Supprimer le participant">
