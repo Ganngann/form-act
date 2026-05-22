@@ -46,6 +46,10 @@ export class FormationsService {
       ...rest,
     };
 
+    if (rest.agreementCodes === "") {
+      updateData.agreementCodes = null;
+    }
+
     if (authorizedTrainerIds) {
       updateData.authorizedTrainers = {
         set: authorizedTrainerIds.map((id) => ({ id })),

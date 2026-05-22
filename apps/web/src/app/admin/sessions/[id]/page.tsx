@@ -92,7 +92,7 @@ export default async function SessionDetailPage({ params }: { params: { id: stri
 
                                 <div className="mt-6 flex flex-col gap-1 items-center">
                                     <Badge variant="outline" className="bg-white text-xs font-bold border-border/60">
-                                        {session.slot === 'AM' ? '09:00 - 12:30' : session.slot === 'PM' ? '13:30 - 17:00' : '09:00 - 17:00'}
+                                        {session.slot === 'AM' ? '08:30 - 12:30' : session.slot === 'PM' ? '13:00 - 17:00' : '08:30 - 17:00'}
                                     </Badge>
                                 </div>
                             </div>

@@ -59,7 +59,7 @@ export function CalendarView({
                         onClick={() => onSelectSlot(slot)}
                         className="flex-1"
                       >
-                          {slot === 'AM' ? 'Matin (09:00 - 12:30)' : 'Après-midi (13:30 - 17:00)'}
+                          {slot === 'AM' ? 'Matin (08:30 - 12:30)' : 'Après-midi (13:00 - 17:00)'}
                       </Button>
                   ))}
               </div>

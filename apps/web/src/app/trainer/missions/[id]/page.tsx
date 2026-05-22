@@ -80,7 +80,7 @@ export default async function MissionDetailsPage({ params }: { params: { id: str
                                 </Badge>
                                 <span className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                                     <Clock className="h-4 w-4" />
-                                    {session.slot === 'AM' ? 'Matin (09:00 - 12:30)' : session.slot === 'PM' ? 'Après-midi (13:30 - 17:00)' : 'Journée complète'}
+                                    {session.slot === 'AM' ? 'Matin (08:30 - 12:30)' : session.slot === 'PM' ? 'Après-midi (13:00 - 17:00)' : 'Journée complète'}
                                 </span>
                             </div>
                             <h1 className="text-3xl md:text-5xl font-black tracking-tighter text-gray-900 mb-4 leading-tight">

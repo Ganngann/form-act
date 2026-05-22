@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from "react"
+import { API_URL } from "@/lib/config";
 // ... imports
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -22,7 +23,7 @@ import { Switch } from "@/components/ui/switch"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { adminFormationsService } from "@/services/admin-formations"
 import { Formation, Category, Trainer } from "@/types/formation"
-import { Plus, Trash2, FileText, Settings, Image as ImageIcon, BookOpen, Users, Save, X, ChevronRight } from "lucide-react"
+import { Plus, Trash2, FileText, Settings, Image as ImageIcon, BookOpen, Users, Save, X, ChevronRight, Loader2, UploadCloud } from "lucide-react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { cn } from "@/lib/utils"
@@ -70,6 +71,43 @@ export function FormationForm({
     const [activeTab, setActiveTab] = useState("general")
     const [error, setError] = useState<string | null>(null)
 
+    const [uploadingImage, setUploadingImage] = useState(false);
+    const [uploadingPdf, setUploadingPdf] = useState(false);
+
+    const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, fieldName: 'imageUrl' | 'programLink') => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const isImage = fieldName === 'imageUrl';
+        isImage ? setUploadingImage(true) : setUploadingPdf(true);
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try {
+            const res = await fetch(`${API_URL}/configurations/upload`, {
+                method: 'POST',
+                body: formData,
+                // We use credentials to ensure auth token is sent (as the endpoint is protected)
+                credentials: 'include',
+            });
+
+            if (!res.ok) throw new Error('Upload failed');
+            const data = await res.json();
+
+            // Assume the backend returns { url: "/files/public/..." }
+            const fullUrl = data.url.startsWith('http') ? data.url : `${API_URL.replace('/api', '')}${data.url}`;
+
+            setValue(fieldName, fullUrl, { shouldValidate: true, shouldDirty: true });
+        } catch (error) {
+            console.error('File upload error:', error);
+            setError("Erreur lors du téléchargement du fichier.");
+        } finally {
+            isImage ? setUploadingImage(false) : setUploadingPdf(false);
+        }
+    };
+
+
     const {
         register,
         handleSubmit,
@@ -100,6 +138,23 @@ export function FormationForm({
     })
 
     const isExpertise = watch("isExpertise");
+
+    useEffect(() => {
+        if (Object.keys(errors).length > 0) {
+            const firstErrorField = Object.keys(errors)[0];
+            const generalFields = ['title', 'description', 'level', 'duration', 'categoryId'];
+            const detailsFields = ['price', 'durationType', 'isExpertise', 'authorizedTrainerIds', 'methodology', 'inclusions'];
+            const mediaFields = ['imageUrl', 'programLink', 'agreementCodes'];
+
+            if (generalFields.includes(firstErrorField)) {
+                setActiveTab("general");
+            } else if (detailsFields.includes(firstErrorField)) {
+                setActiveTab("details");
+            } else if (mediaFields.includes(firstErrorField)) {
+                setActiveTab("media");
+            }
+        }
+    }, [errors, isSubmitting]);
 
     useEffect(() => {
         if (initialData?.agreementCodes) {
@@ -140,7 +195,7 @@ export function FormationForm({
                 ...data,
                 authorizedTrainerIds: data.isExpertise ? data.authorizedTrainerIds : [],
                 price: data.price === undefined || isNaN(data.price) ? undefined : data.price,
-                agreementCodes: validAgreements.length > 0 ? JSON.stringify(validAgreements) : undefined
+                agreementCodes: validAgreements.length > 0 ? JSON.stringify(validAgreements) : ""
             }
 
             if (isEdit && initialData) {
@@ -402,12 +457,36 @@ export function FormationForm({
                                 <CardContent className="p-8 space-y-6">
                                     <div className="grid gap-6">
                                         <div className="space-y-2">
-                                            <Label htmlFor="imageUrl" className="text-xs font-black uppercase text-gray-400 ml-1 tracking-widest">Image de couverture (URL) - Optionnel</Label>
-                                            <Input id="imageUrl" {...register("imageUrl")} placeholder="https://cdn.example.com/cover.jpg" className="h-12 border-gray-100 bg-gray-50/50 rounded-xl font-mono text-xs" />
+                                            <Label htmlFor="imageUrl" className="text-xs font-black uppercase text-gray-400 ml-1 tracking-widest">Image de couverture (Upload ou URL) - Optionnel</Label>
+                                            <div className="flex gap-2">
+                                                <Input id="imageUrl" {...register("imageUrl")} placeholder="https://cdn.example.com/cover.jpg" className="h-12 border-gray-100 bg-gray-50/50 rounded-xl font-mono text-xs flex-1" />
+                                                <div className="relative flex items-center justify-center w-12 h-12 bg-primary/10 text-primary rounded-xl hover:bg-primary/20 transition-colors cursor-pointer overflow-hidden shrink-0">
+                                                    <input
+                                                        type="file"
+                                                        accept="image/*"
+                                                        onChange={(e) => handleFileUpload(e, 'imageUrl')}
+                                                        className="absolute inset-0 opacity-0 cursor-pointer"
+                                                        disabled={uploadingImage}
+                                                    />
+                                                    {uploadingImage ? <Loader2 className="h-5 w-5 animate-spin" /> : <UploadCloud className="h-5 w-5" />}
+                                                </div>
+                                            </div>
                                         </div>
                                         <div className="space-y-2">
-                                            <Label htmlFor="programLink" className="text-xs font-black uppercase text-gray-400 ml-1 tracking-widest">Lien Programme (PDF/Web) - Optionnel</Label>
-                                            <Input id="programLink" {...register("programLink")} placeholder="https://docs.example.com/formation-prog.pdf" className="h-12 border-gray-100 bg-gray-50/50 rounded-xl font-mono text-xs" />
+                                            <Label htmlFor="programLink" className="text-xs font-black uppercase text-gray-400 ml-1 tracking-widest">Lien Programme (Upload PDF ou URL) - Optionnel</Label>
+                                            <div className="flex gap-2">
+                                                <Input id="programLink" {...register("programLink")} placeholder="https://docs.example.com/formation-prog.pdf" className="h-12 border-gray-100 bg-gray-50/50 rounded-xl font-mono text-xs flex-1" />
+                                                <div className="relative flex items-center justify-center w-12 h-12 bg-primary/10 text-primary rounded-xl hover:bg-primary/20 transition-colors cursor-pointer overflow-hidden shrink-0">
+                                                    <input
+                                                        type="file"
+                                                        accept="application/pdf"
+                                                        onChange={(e) => handleFileUpload(e, 'programLink')}
+                                                        className="absolute inset-0 opacity-0 cursor-pointer"
+                                                        disabled={uploadingPdf}
+                                                    />
+                                                    {uploadingPdf ? <Loader2 className="h-5 w-5 animate-spin" /> : <UploadCloud className="h-5 w-5" />}
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </CardContent>

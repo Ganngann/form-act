@@ -17,7 +17,7 @@ describe('NextMissionCard', () => {
     render(<NextMissionCard mission={mission} />);
     expect(screen.getByText('JS Training')).toBeDefined();
     expect(screen.getByText('Acme')).toBeDefined();
-    expect(screen.getByText('09:00 - 12:30')).toBeDefined();
+    expect(screen.getByText('08:30 - 12:30')).toBeDefined();
     expect(screen.getByText('Brussels')).toBeDefined();
     expect(screen.getByText('1 participant')).toBeDefined();
   });
