@@ -31,9 +31,12 @@ const mockSession = {
     writingMaterial: [],
     subsidies: 'no',
     accessDetails: 'Code 1234',
+    contactName: 'Bob',
+    contactPhone: '555-0100',
+    note: 'Watch out for dog',
   }),
   participants: JSON.stringify([
-    { firstName: 'John', lastName: 'Doe', email: 'john@example.com' },
+    { firstName: 'John', lastName: 'Doe', email: 'john@example.com', nationalNumber: '123' },
   ]),
   isLogisticsOpen: false,
   status: 'CONFIRMED',
@@ -56,6 +59,10 @@ describe('SessionLogisticsManager', () => {
     expect(screen.getByText(/Projecteur/)).toBeDefined();
     expect(screen.getByText(/Code 1234/)).toBeDefined();
     expect(screen.getByText(/John.*Doe/)).toBeDefined();
+    expect(screen.getByText(/Bob/)).toBeDefined();
+    expect(screen.getByText(/555-0100/)).toBeDefined();
+    expect(screen.getByText(/Watch out for dog/)).toBeDefined();
+    expect(screen.getAllByText(/123/).length).toBeGreaterThan(0);
   });
 
   it('shows Edit button when not locked', () => {
@@ -120,6 +127,16 @@ describe('SessionLogisticsManager', () => {
     const locationInput = screen.getByLabelText('Adresse de la prestation *');
     fireEvent.change(locationInput, { target: { value: 'New Address' } });
 
+    const contactNameInput = screen.getByLabelText('Personne de contact le jour J');
+    fireEvent.change(contactNameInput, { target: { value: 'Alice' } });
+
+    const contactPhoneInput = screen.getByLabelText('Numéro de GSM');
+    fireEvent.change(contactPhoneInput, { target: { value: '555-0200' } });
+
+    const noteInput = screen.getByLabelText('Note / Points d\'attention');
+    fireEvent.change(noteInput, { target: { value: 'Allergies' } });
+
+
     // Modify Wifi (Radio)
     // Find the container for Wifi
     const wifiLabel = screen.getByText('Connexion Wi-Fi disponible ? *');
@@ -138,6 +155,8 @@ describe('SessionLogisticsManager', () => {
     fireEvent.change(lastNames[1], { target: { value: 'Smith' } });
     const emails = screen.getAllByLabelText('Email');
     fireEvent.change(emails[1], { target: { value: 'jane@example.com' } });
+    const natNums = screen.getAllByLabelText('Numéro national');
+    fireEvent.change(natNums[1], { target: { value: '999' } });
 
     // Remove first participant
     const trashButtons = screen.getAllByRole('button').filter(btn => btn.querySelector('.text-destructive')); // Find trash icons
@@ -168,10 +187,14 @@ describe('SessionLogisticsManager', () => {
     expect(body.location).toBe('New Address');
     const logistics = JSON.parse(body.logistics);
     expect(logistics.wifi).toBe('no');
+    expect(logistics.contactName).toBe('Alice');
+    expect(logistics.contactPhone).toBe('555-0200');
+    expect(logistics.note).toBe('Allergies');
 
     const participants = JSON.parse(body.participants);
     expect(participants).toHaveLength(2);
     expect(participants[1].firstName).toBe('Jane');
+    expect(participants[1].nationalNumber).toBe('999');
 
     expect(mockRefresh).toHaveBeenCalled();
   });
