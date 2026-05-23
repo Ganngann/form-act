@@ -22,3 +22,7 @@
 ## 2024-05-18 - [O(N) Filtering in Calendar Rendering Loops]
 **Learning:** In heavily used hooks like `useBookingLogic` which compute disabled dates dynamically during calendar rendering, performing array `.filter()` operations on every single date evaluation creates significant CPU overhead `O(D * N)` where D=days rendered and N=total sessions/unavailabilities.
 **Action:** Use `useMemo` to pre-compute lookup maps (`sessionsMap`, `unavailabilitiesMap`) keyed by date string (e.g., `yyyy-MM-dd`). This reduces the lookup complexity to O(1) during the date evaluation loop, improving responsiveness when users switch trainers or navigate calendar months.
+## 2024-06-25 - [Dispatcher Trainers Overhead Fix using Select]
+
+**Learning:** `findAvailableTrainers` in `dispatcher.service.ts` previously used `include: { predilectionZones: true, expertiseZones: true }` when retrieving available trainers. This pulled significant unnecessary relational data, causing excessive payload size and memory overhead. As this endpoint is repeatedly polled during client booking, reducing its payload size yields a massive improvement.
+**Action:** Use Prisma `select: { id: true, firstName: true, lastName: true }` within `findMany` instead of `include` to fetch only the explicitly required fields.
