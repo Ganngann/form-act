@@ -351,6 +351,7 @@ export function TrainerForm({ initialData, isEdit = false }: TrainerFormProps) {
                                 checked={isPredilection}
                                 onChange={(e) => handlePredilectionChange(zone.id, e.target.checked)}
                                 className="h-7 w-7 rounded-xl border-2 border-slate-200 text-primary focus:ring-primary focus:ring-offset-0 transition-all cursor-pointer checked:border-primary shadow-sm"
+                                aria-label={`Prédilection pour la zone ${zone.name}`}
                               />
                             </div>
                             <div className="flex flex-col items-center gap-2">
@@ -361,6 +362,7 @@ export function TrainerForm({ initialData, isEdit = false }: TrainerFormProps) {
                                 disabled={isPredilection}
                                 onChange={(e) => handleExpertiseChange(zone.id, e.target.checked)}
                                 className="h-7 w-7 rounded-xl border-2 border-slate-200 text-blue-600 focus:ring-blue-600 focus:ring-offset-0 transition-all cursor-pointer disabled:opacity-20 disabled:cursor-not-allowed checked:border-blue-600 shadow-sm"
+                                aria-label={`Expertise pour la zone ${zone.name}`}
                               />
                             </div>
                           </div>

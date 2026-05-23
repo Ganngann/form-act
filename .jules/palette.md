@@ -11,3 +11,6 @@
 ## 2024-05-21 - Added aria-label to TrainerActions dropdown
 **Learning:** Found an icon-only button triggering a dropdown menu in `TrainerActions.tsx` that lacked a proper `aria-label`. The generic screen-reader only text ("Open menu") was confusing, especially in a French application context where it should describe the specific action.
 **Action:** Always add context-specific `aria-label`s to icon-only buttons triggering dropdown menus, ensuring the label matches the language of the application (e.g., "Actions du formateur").
+## 2024-05-23 - TrainerForm Missing Checkbox Labels
+**Learning:** Found checkboxes for 'Predilection' and 'Expertise' in `TrainerForm.tsx` missing `aria-label`s, which are essential for screen readers to identify the context of the interactive element, especially since the visual label is adjacent but not directly linked via a `label` element.
+**Action:** Ensure `aria-label` attributes are added with the specific zone context (`aria-label={"Prédilection pour la zone " + zone.name}`) to provide clear screen reader output.
