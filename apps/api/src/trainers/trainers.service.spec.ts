@@ -292,7 +292,11 @@ describe("TrainersService", () => {
       mockPrismaService.trainerAvailability.upsert.mockResolvedValue({
         id: "1",
       });
-      const res = await service.addExceptionalAvailability("t1", "2024-01-01", "AM");
+      const res = await service.addExceptionalAvailability(
+        "t1",
+        "2024-01-01",
+        "AM",
+      );
       expect(res).toEqual({ id: "1" });
       expect(mockPrismaService.trainerAvailability.upsert).toHaveBeenCalled();
     });
@@ -320,9 +324,9 @@ describe("TrainersService", () => {
 
     it("should throw if not found", async () => {
       mockPrismaService.trainerAvailability.findUnique.mockResolvedValue(null);
-      await expect(service.removeExceptionalAvailability("1", "t1")).rejects.toThrow(
-        BadRequestException,
-      );
+      await expect(
+        service.removeExceptionalAvailability("1", "t1"),
+      ).rejects.toThrow(BadRequestException);
     });
 
     it("should throw if not authorized", async () => {
@@ -330,9 +334,9 @@ describe("TrainersService", () => {
         id: "1",
         trainerId: "t2",
       });
-      await expect(service.removeExceptionalAvailability("1", "t1")).rejects.toThrow(
-        BadRequestException,
-      );
+      await expect(
+        service.removeExceptionalAvailability("1", "t1"),
+      ).rejects.toThrow(BadRequestException);
     });
   });
 
