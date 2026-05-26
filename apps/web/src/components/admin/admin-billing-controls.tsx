@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { API_URL } from "@/lib/config";
 import { Button } from "@/components/ui/button";
@@ -27,7 +28,14 @@ export function AdminBillingControls({ session }: { session: any }) {
     const [adjustment, setAdjustment] = useState(0);
 
     // Parse existing billing data if billed
-    const existingBilling = session.billedAt && session.billingData ? JSON.parse(session.billingData) : null;
+    const existingBilling = useMemo(() => {
+        try {
+            return session.billedAt && session.billingData ? JSON.parse(session.billingData) : null;
+        } catch (e) {
+            console.error("Failed to parse billing data", e);
+            return null;
+        }
+    }, [session.billedAt, session.billingData]);
 
     useEffect(() => {
         if (!session.billedAt && session.proofUrl) {
