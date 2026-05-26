@@ -54,3 +54,8 @@
 **Vulnerability:** The `@Post("reset-password")` endpoint in `apps/api/src/auth/auth.controller.ts` lacked the `LoginThrottlerGuard` applied to other sensitive authentication endpoints (like `login`, `register`, and `forgot-password`).
 **Learning:** Endpoints that handle sensitive operations, particularly those involving tokens or credentials, must be protected against brute-force attacks and Denial of Service (DoS). Missing rate limiting on a password reset endpoint allows attackers to repeatedly guess reset tokens without restriction.
 **Prevention:** Ensure that all authentication and sensitive operation endpoints consistently implement rate limiting or throttling mechanisms. Regularly audit controllers to verify that decorators like `@UseGuards(LoginThrottlerGuard)` are applied uniformly.
+
+## 2024-05-26 - Inconsistent and Weak Password Requirements
+**Vulnerability:** The registration and password reset DTOs (`RegisterDto` and `ResetPasswordDto`) allowed passwords as short as 6 characters, whereas `ChangePasswordDto` enforced an 8-character minimum.
+**Learning:** Inconsistent validation rules across different authentication flows (registration vs. modification) can leave weaker entry points that undermine overall password policy strength.
+**Prevention:** Centralize password validation logic or ensure all authentication-related DTOs adhere strictly to the same minimum security requirements (at least 8 characters).
