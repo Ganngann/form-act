@@ -156,4 +156,25 @@ describe('LoginPage', () => {
         expect(mockPush).toHaveBeenCalledWith('/dashboard');
     });
   });
+
+  it('prevents open redirect with protocol-relative bypass', async () => {
+    const user = userEvent.setup();
+    // Simulate malicious redirect param using /\\
+    window.history.pushState({}, 'Test', '/login?redirect=/\\malicious.com');
+
+    (global.fetch as any).mockResolvedValue({
+      ok: true,
+      json: async () => ({ role: 'CLIENT' }),
+    });
+
+    render(<LoginPage />);
+    await user.type(screen.getByPlaceholderText('Email'), 'victim@test.com');
+    await user.type(screen.getByPlaceholderText('Mot de passe'), 'pass');
+    await user.click(screen.getByRole('button', { name: 'Se connecter' }));
+
+    await waitFor(() => {
+        expect(mockPush).not.toHaveBeenCalledWith('/\\malicious.com');
+        expect(mockPush).toHaveBeenCalledWith('/dashboard');
+    });
+  });
 });

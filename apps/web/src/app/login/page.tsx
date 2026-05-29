@@ -36,7 +36,8 @@ export default function LoginPage() {
       const searchParams = new URLSearchParams(window.location.search);
       const redirect = searchParams.get('redirect');
 
-      if (redirect && redirect.startsWith('/') && !redirect.startsWith('//')) {
+      // Prevent Open Redirects including protocol-relative bypasses like // and /\
+      if (redirect && redirect.startsWith('/') && !redirect.startsWith('//') && !redirect.startsWith('/\\')) {
         router.push(redirect);
       } else if (user.role === 'ADMIN') {
         router.push('/admin');
