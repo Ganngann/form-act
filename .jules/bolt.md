@@ -22,3 +22,6 @@
 ## 2024-05-18 - [O(N) Filtering in Calendar Rendering Loops]
 **Learning:** In heavily used hooks like `useBookingLogic` which compute disabled dates dynamically during calendar rendering, performing array `.filter()` operations on every single date evaluation creates significant CPU overhead `O(D * N)` where D=days rendered and N=total sessions/unavailabilities.
 **Action:** Use `useMemo` to pre-compute lookup maps (`sessionsMap`, `unavailabilitiesMap`) keyed by date string (e.g., `yyyy-MM-dd`). This reduces the lookup complexity to O(1) during the date evaluation loop, improving responsiveness when users switch trainers or navigate calendar months.
+## 2024-05-18 - [N+1 Query Fix using Select in findAll]
+**Learning:** When fetching sessions with relations (client, trainer, formation) but filtering by complex JS logic (`isLogisticsStrictlyComplete`) like in the `MISSING_LOGISTICS` filter, fetching full relations for all records only to filter them out later in JS creates massive memory and network overhead.
+**Action:** Use a lightweight initial `findMany` with `select: { id, location, participants, logistics }` to fetch only fields needed for the JS filter, determine the IDs that pass, and then fetch the full objects (with relations) only for those matching IDs using `where: { id: { in: missingLogisticsIds } }`.
