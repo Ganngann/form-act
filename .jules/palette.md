@@ -11,3 +11,6 @@
 ## 2024-05-21 - Added aria-label to TrainerActions dropdown
 **Learning:** Found an icon-only button triggering a dropdown menu in `TrainerActions.tsx` that lacked a proper `aria-label`. The generic screen-reader only text ("Open menu") was confusing, especially in a French application context where it should describe the specific action.
 **Action:** Always add context-specific `aria-label`s to icon-only buttons triggering dropdown menus, ensuring the label matches the language of the application (e.g., "Actions du formateur").
+## 2026-06-02 - Accessible Icon-Only Menus
+**Learning:** When providing accessible names for UI elements like icon-only buttons (e.g. `DropdownMenuTrigger`), putting a localized `aria-label` directly on the element itself rather than using an inner `<span className="sr-only">`, prevents generic, unlocalized text from being incorrectly announced by screen readers.
+**Action:** Use `aria-label` on the button wrapping the icon rather than an inner `sr-only` text block for action menus.
