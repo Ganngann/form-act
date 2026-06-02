@@ -93,6 +93,35 @@ export class SessionsService {
       where.billedAt = { not: null };
     }
 
+    if (filter === "MISSING_LOGISTICS") {
+      // ⚡ Bolt: [performance improvement]
+      // Optimize MISSING_LOGISTICS filter with two-step fetch to avoid loading expensive relations for all matching sessions.
+      // 1. Fetch only the fields needed for the JS filter
+      const preliminarySessions = await this.prisma.session.findMany({
+        where,
+        select: {
+          id: true,
+          location: true,
+          participants: true,
+          logistics: true,
+        },
+      });
+
+      // 2. Filter in JS
+      const missingLogisticsIds = preliminarySessions
+        .filter(
+          (s) => !this.isLogisticsStrictlyComplete(s as unknown as Session),
+        )
+        .map((s) => s.id);
+
+      // 3. Fetch full relational data only for the matching IDs
+      if (missingLogisticsIds.length === 0) {
+        return [];
+      }
+
+      where.id = { in: missingLogisticsIds };
+    }
+
     const sessions = await this.prisma.session.findMany({
       where,
       include: {
@@ -108,10 +137,6 @@ export class SessionsService {
         date: filter === "ARCHIVED" ? "desc" : "asc",
       },
     });
-
-    if (filter === "MISSING_LOGISTICS") {
-      return sessions.filter((s) => !this.isLogisticsStrictlyComplete(s));
-    }
 
     return sessions;
   }
@@ -481,8 +506,9 @@ export class SessionsService {
         })
         .then(
           (sessions) =>
-            sessions.filter((s) => !this.isLogisticsStrictlyComplete(s as any))
-              .length,
+            sessions.filter(
+              (s) => !this.isLogisticsStrictlyComplete(s as unknown as Session),
+            ).length,
         ),
 
       // 4. Feuilles de présence manquantes (Session passée, status CONFIRMED ou PROOF_RECEIVED, mais proofUrl null)
