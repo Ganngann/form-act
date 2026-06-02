@@ -22,3 +22,7 @@
 ## 2024-05-18 - [O(N) Filtering in Calendar Rendering Loops]
 **Learning:** In heavily used hooks like `useBookingLogic` which compute disabled dates dynamically during calendar rendering, performing array `.filter()` operations on every single date evaluation creates significant CPU overhead `O(D * N)` where D=days rendered and N=total sessions/unavailabilities.
 **Action:** Use `useMemo` to pre-compute lookup maps (`sessionsMap`, `unavailabilitiesMap`) keyed by date string (e.g., `yyyy-MM-dd`). This reduces the lookup complexity to O(1) during the date evaluation loop, improving responsiveness when users switch trainers or navigate calendar months.
+
+## 2024-05-24 - Optimize complex JSON filters with two-step Prisma fetches
+**Learning:** Prisma `findMany` queries with complex, application-level JavaScript filtering (e.g., checking JSON `logistics` validity) shouldn't load expensive relational data for all matches initially. This leads to N+1 memory issues.
+**Action:** Use a two-step fetch: first fetch only the IDs and fields needed for filtering via `select`, apply the JS filter, and then fetch the full relational data using the filtered IDs.
