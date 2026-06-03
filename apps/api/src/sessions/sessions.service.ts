@@ -93,7 +93,51 @@ export class SessionsService {
       where.billedAt = { not: null };
     }
 
-    const sessions = await this.prisma.session.findMany({
+    // ⚡ Bolt: Use a two-step approach for MISSING_LOGISTICS to avoid N+1 memory overhead.
+    // 1. Fetch only the minimal fields required for the JS validation.
+    // 2. Filter in JS to get matching IDs.
+    // 3. Fetch full records with relations ONLY for the matching IDs.
+    if (filter === "MISSING_LOGISTICS") {
+      const intermediateSessions = await this.prisma.session.findMany({
+        where,
+        select: {
+          id: true,
+          location: true,
+          participants: true,
+          logistics: true,
+        },
+      });
+
+      const missingLogisticsIds = intermediateSessions
+        .filter(
+          (s) => !this.isLogisticsStrictlyComplete(s as unknown as Session),
+        )
+        .map((s) => s.id);
+
+      if (missingLogisticsIds.length === 0) {
+        return [];
+      }
+
+      return this.prisma.session.findMany({
+        where: { id: { in: missingLogisticsIds } },
+        include: {
+          client: {
+            include: {
+              user: {
+                select: { id: true, email: true, name: true, role: true },
+              },
+            },
+          },
+          trainer: true,
+          formation: true,
+        },
+        orderBy: {
+          date: "asc",
+        },
+      });
+    }
+
+    return this.prisma.session.findMany({
       where,
       include: {
         client: {
@@ -108,12 +152,6 @@ export class SessionsService {
         date: filter === "ARCHIVED" ? "desc" : "asc",
       },
     });
-
-    if (filter === "MISSING_LOGISTICS") {
-      return sessions.filter((s) => !this.isLogisticsStrictlyComplete(s));
-    }
-
-    return sessions;
   }
 
   async findByUserId(userId: string, role: string) {
@@ -481,8 +519,9 @@ export class SessionsService {
         })
         .then(
           (sessions) =>
-            sessions.filter((s) => !this.isLogisticsStrictlyComplete(s as any))
-              .length,
+            sessions.filter(
+              (s) => !this.isLogisticsStrictlyComplete(s as unknown as Session),
+            ).length,
         ),
 
       // 4. Feuilles de présence manquantes (Session passée, status CONFIRMED ou PROOF_RECEIVED, mais proofUrl null)
