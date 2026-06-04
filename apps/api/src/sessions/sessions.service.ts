@@ -93,6 +93,26 @@ export class SessionsService {
       where.billedAt = { not: null };
     }
 
+    if (filter === "MISSING_LOGISTICS") {
+      // Optimization: Fetch only required fields first to prevent massive memory overhead when filtering JSON logic
+      const candidates = await this.prisma.session.findMany({
+        where,
+        select: {
+          id: true,
+          location: true,
+          participants: true,
+          logistics: true,
+        },
+      });
+      const matchingIds = candidates
+        .filter(
+          (s) => !this.isLogisticsStrictlyComplete(s as unknown as Session),
+        )
+        .map((s) => s.id);
+      if (matchingIds.length === 0) return [];
+      where.id = { in: matchingIds };
+    }
+
     const sessions = await this.prisma.session.findMany({
       where,
       include: {
@@ -108,10 +128,6 @@ export class SessionsService {
         date: filter === "ARCHIVED" ? "desc" : "asc",
       },
     });
-
-    if (filter === "MISSING_LOGISTICS") {
-      return sessions.filter((s) => !this.isLogisticsStrictlyComplete(s));
-    }
 
     return sessions;
   }
@@ -481,8 +497,9 @@ export class SessionsService {
         })
         .then(
           (sessions) =>
-            sessions.filter((s) => !this.isLogisticsStrictlyComplete(s as any))
-              .length,
+            sessions.filter(
+              (s) => !this.isLogisticsStrictlyComplete(s as unknown as Session),
+            ).length,
         ),
 
       // 4. Feuilles de présence manquantes (Session passée, status CONFIRMED ou PROOF_RECEIVED, mais proofUrl null)
