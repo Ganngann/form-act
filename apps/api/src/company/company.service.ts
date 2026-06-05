@@ -13,10 +13,15 @@ export class CompanyService {
     const countryCode = cleanVat.substring(0, 2);
     const vatNumber = cleanVat.substring(2);
 
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000); // 🛡️ Sentinel: 10s timeout to prevent DoS via hanging requests
+
     try {
       const response = await fetch(
         `https://ec.europa.eu/taxation_customs/vies/rest-api/ms/${countryCode}/vat/${vatNumber}`,
+        { signal: controller.signal },
       );
+      clearTimeout(timeout);
 
       if (!response.ok) {
         // If 404/400, it might mean invalid input, but 500 is VIES down
@@ -46,8 +51,17 @@ export class CompanyService {
         address: data.address,
         vatNumber: cleanVat,
       };
-    } catch (error) {
+    } catch (error: unknown) {
+      clearTimeout(timeout);
       console.error("VIES Exception:", error);
+
+      if (error instanceof Error && error.name === "AbortError") {
+        throw new HttpException(
+          "VIES API timeout: Request took too long",
+          HttpStatus.GATEWAY_TIMEOUT,
+        );
+      }
+
       if (error instanceof HttpException) throw error;
       throw new HttpException(
         "Error connecting to VIES",
