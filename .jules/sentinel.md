@@ -54,3 +54,8 @@
 **Vulnerability:** The `@Post("reset-password")` endpoint in `apps/api/src/auth/auth.controller.ts` lacked the `LoginThrottlerGuard` applied to other sensitive authentication endpoints (like `login`, `register`, and `forgot-password`).
 **Learning:** Endpoints that handle sensitive operations, particularly those involving tokens or credentials, must be protected against brute-force attacks and Denial of Service (DoS). Missing rate limiting on a password reset endpoint allows attackers to repeatedly guess reset tokens without restriction.
 **Prevention:** Ensure that all authentication and sensitive operation endpoints consistently implement rate limiting or throttling mechanisms. Regularly audit controllers to verify that decorators like `@UseGuards(LoginThrottlerGuard)` are applied uniformly.
+
+## 2026-06-25 - Missing Rate Limiting on Checkout Endpoint
+**Vulnerability:** The `@Post()` endpoint in `apps/api/src/checkout/checkout.controller.ts` lacked the `LoginThrottlerGuard` despite handling user creation and sending emails. This allows attackers to perform DoS attacks by spamming the checkout endpoint.
+**Learning:** Endpoints that trigger email sending, create users, or perform heavy database transactions must be protected by rate limits even if they are not explicitly authentication endpoints.
+**Prevention:** Apply rate limiting to all public endpoints that perform resource-intensive operations or trigger external services (like emails).
