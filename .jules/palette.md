@@ -11,3 +11,7 @@
 ## 2024-05-21 - Added aria-label to TrainerActions dropdown
 **Learning:** Found an icon-only button triggering a dropdown menu in `TrainerActions.tsx` that lacked a proper `aria-label`. The generic screen-reader only text ("Open menu") was confusing, especially in a French application context where it should describe the specific action.
 **Action:** Always add context-specific `aria-label`s to icon-only buttons triggering dropdown menus, ensuring the label matches the language of the application (e.g., "Actions du formateur").
+
+## 2024-05-18 - Missing ARIA label on custom Image Upload remove button
+**Learning:** Custom components like Image Uploaders often use raw `<button>` elements with just icons for deleting/removing items, which get overlooked for accessibility compared to standard design system components.
+**Action:** Always check custom sub-components (like image previews inside uploaders) for icon-only buttons that need `aria-label` attributes.
