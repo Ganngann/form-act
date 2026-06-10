@@ -77,6 +77,7 @@ export function ImageUpload({ label, value, onChange, className }: ImageUploadPr
               type="button"
               onClick={handleRemove}
               className="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+              aria-label="Supprimer l'image"
             >
               <X className="h-4 w-4" />
             </button>
