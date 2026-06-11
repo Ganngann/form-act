@@ -82,6 +82,32 @@ export class SessionsService {
 
       where.status = "CONFIRMED";
       where.date = { gte: now, lte: in14Days };
+
+      // ⚡ Bolt: Two-step query optimization for MISSING_LOGISTICS
+      // Instead of eagerly fetching full related models for all sessions and filtering in memory,
+      // we first fetch only the minimal fields required to determine if logistics are complete.
+      const lightweightSessions = await this.prisma.session.findMany({
+        where,
+        select: {
+          id: true,
+          location: true,
+          participants: true,
+          logistics: true,
+        },
+      });
+
+      const incompleteIds = lightweightSessions
+        .filter(
+          (s) => !this.isLogisticsStrictlyComplete(s as unknown as Session),
+        )
+        .map((s) => s.id);
+
+      if (incompleteIds.length === 0) {
+        return []; // Early return if no sessions match
+      }
+
+      // Restrict the main query to only the IDs that failed the validation
+      where.id = { in: incompleteIds };
     } else if (filter === "MISSING_PROOF") {
       where.date = { lt: new Date() };
       where.status = "CONFIRMED";
@@ -93,7 +119,7 @@ export class SessionsService {
       where.billedAt = { not: null };
     }
 
-    const sessions = await this.prisma.session.findMany({
+    return this.prisma.session.findMany({
       where,
       include: {
         client: {
@@ -108,12 +134,6 @@ export class SessionsService {
         date: filter === "ARCHIVED" ? "desc" : "asc",
       },
     });
-
-    if (filter === "MISSING_LOGISTICS") {
-      return sessions.filter((s) => !this.isLogisticsStrictlyComplete(s));
-    }
-
-    return sessions;
   }
 
   async findByUserId(userId: string, role: string) {
@@ -481,8 +501,9 @@ export class SessionsService {
         })
         .then(
           (sessions) =>
-            sessions.filter((s) => !this.isLogisticsStrictlyComplete(s as any))
-              .length,
+            sessions.filter(
+              (s) => !this.isLogisticsStrictlyComplete(s as unknown as Session),
+            ).length,
         ),
 
       // 4. Feuilles de présence manquantes (Session passée, status CONFIRMED ou PROOF_RECEIVED, mais proofUrl null)
