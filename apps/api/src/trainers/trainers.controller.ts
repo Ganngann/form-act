@@ -93,7 +93,11 @@ export class TrainersController {
     if (req.user.role !== "ADMIN" && trainer.userId !== req.user.userId) {
       throw new ForbiddenException("Access denied");
     }
-    return this.trainersService.addExceptionalAvailability(id, data.date, data.slot);
+    return this.trainersService.addExceptionalAvailability(
+      id,
+      data.date,
+      data.slot,
+    );
   }
 
   @UseGuards(AuthGuard("jwt"))
@@ -107,7 +111,10 @@ export class TrainersController {
     if (req.user.role !== "ADMIN" && trainer.userId !== req.user.userId) {
       throw new ForbiddenException("Access denied");
     }
-    return this.trainersService.removeExceptionalAvailability(availabilityId, id);
+    return this.trainersService.removeExceptionalAvailability(
+      availabilityId,
+      id,
+    );
   }
 
   @UseGuards(AuthGuard("jwt"))
