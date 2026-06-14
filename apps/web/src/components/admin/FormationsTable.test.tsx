@@ -75,7 +75,7 @@ describe("FormationsTable", () => {
     )
 
     // Open dropdown menu
-    const moreButton = screen.getByRole("button", { name: /open menu/i })
+    const moreButton = screen.getByRole("button", { name: /actions pour la formation/i })
 
     // Use pointer down which is what Radix dropdown triggers on
     fireEvent.pointerDown(moreButton)
