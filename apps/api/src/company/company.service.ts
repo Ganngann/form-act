@@ -13,10 +13,15 @@ export class CompanyService {
     const countryCode = cleanVat.substring(0, 2);
     const vatNumber = cleanVat.substring(2);
 
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000);
+
     try {
       const response = await fetch(
         `https://ec.europa.eu/taxation_customs/vies/rest-api/ms/${countryCode}/vat/${vatNumber}`,
+        { signal: controller.signal },
       );
+      clearTimeout(timeout);
 
       if (!response.ok) {
         // If 404/400, it might mean invalid input, but 500 is VIES down
@@ -47,6 +52,7 @@ export class CompanyService {
         vatNumber: cleanVat,
       };
     } catch (error) {
+      clearTimeout(timeout);
       console.error("VIES Exception:", error);
       if (error instanceof HttpException) throw error;
       throw new HttpException(
