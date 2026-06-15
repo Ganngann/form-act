@@ -22,3 +22,6 @@
 ## 2024-05-18 - [O(N) Filtering in Calendar Rendering Loops]
 **Learning:** In heavily used hooks like `useBookingLogic` which compute disabled dates dynamically during calendar rendering, performing array `.filter()` operations on every single date evaluation creates significant CPU overhead `O(D * N)` where D=days rendered and N=total sessions/unavailabilities.
 **Action:** Use `useMemo` to pre-compute lookup maps (`sessionsMap`, `unavailabilitiesMap`) keyed by date string (e.g., `yyyy-MM-dd`). This reduces the lookup complexity to O(1) during the date evaluation loop, improving responsiveness when users switch trainers or navigate calendar months.
+## 2026-05-20 - [Prisma Eager Loading Memory Bottleneck in Exports]
+**Learning:** Generating bulk data exports (like ICS calendar feeds) by eagerly loading entire nested relational trees using Prisma `include: { sessions: { include: { formation: true, client: true } } }` scales poorly. For users with large histories, it transfers and instantiates massive amounts of unnecessary data in Node.js memory.
+**Action:** Always use targeted `select: { ... }` blocks when exporting or serializing data, specifically identifying and returning only the precise fields required by the export format (e.g., `firstName`, `date`, `logistics`). This drastically reduces the V8 memory footprint and speeds up the query.

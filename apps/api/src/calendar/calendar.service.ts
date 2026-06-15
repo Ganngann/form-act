@@ -7,13 +7,26 @@ export class CalendarService {
   constructor(private prisma: PrismaService) {}
 
   async generateIcs(token: string): Promise<string> {
+    // ⚡ Bolt: Prisma Optimization
+    // Used `select` instead of `include` to fetch only the fields strictly needed for ICS generation.
+    // Impact: Drastically reduces memory footprint and DB transfer size by preventing full nested object eager loading.
     const trainer = await this.prisma.formateur.findUnique({
       where: { calendarToken: token },
-      include: {
+      select: {
+        firstName: true,
+        lastName: true,
         sessions: {
-          include: {
-            formation: true,
-            client: true,
+          select: {
+            date: true,
+            slot: true,
+            location: true,
+            logistics: true,
+            formation: {
+              select: { title: true },
+            },
+            client: {
+              select: { companyName: true, address: true },
+            },
           },
           where: {
             // Optional: only future sessions? The user said "Flux Sortant", implied all or future.
