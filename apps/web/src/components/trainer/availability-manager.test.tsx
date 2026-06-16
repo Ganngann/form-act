@@ -125,22 +125,17 @@ describe("AvailabilityManager", () => {
       expect(global.fetch).toHaveBeenCalledTimes(1);
     });
 
-    const deleteButtons = screen.getAllByRole("button");
-    const deleteAvailButton = deleteButtons.find(b => b.querySelector('svg.text-red-500') && b.closest('.bg-green-50\\/50'));
+    const deleteAvailButton = await screen.findByRole("button", { name: "Supprimer la disponibilité exceptionnelle" });
 
-    if(deleteAvailButton) {
-        fireEvent.click(deleteAvailButton);
+    fireEvent.click(deleteAvailButton);
 
-        await waitFor(() => {
-          expect(global.fetch).toHaveBeenCalledWith(
-            expect.stringContaining("/trainers/test-trainer/exceptional-availability/avail-1"),
-            expect.objectContaining({
-              method: "DELETE",
-            })
-          );
-        });
-    } else {
-        throw new Error("Delete button not found");
-    }
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledWith(
+        expect.stringContaining("/trainers/test-trainer/exceptional-availability/avail-1"),
+        expect.objectContaining({
+          method: "DELETE",
+        })
+      );
+    });
   });
 });

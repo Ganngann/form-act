@@ -251,7 +251,7 @@ export function AvailabilityManager({ trainerId }: { trainerId: string }) {
                                                 {u.slot === 'ALL_DAY' ? 'Toute la journée' : u.slot === 'AM' ? 'Matin' : 'Après-midi'}
                                             </span>
                                         </div>
-                                        <Button variant="ghost" size="sm" onClick={() => removeUnavailability(u.id)}>
+                                        <Button variant="ghost" size="icon" onClick={() => removeUnavailability(u.id)} aria-label="Supprimer l'indisponibilité">
                                             <Trash2 className="h-4 w-4 text-red-500" />
                                         </Button>
                                     </div>
@@ -306,7 +306,7 @@ export function AvailabilityManager({ trainerId }: { trainerId: string }) {
                                                 {a.slot === 'ALL_DAY' ? 'Toute la journée' : a.slot === 'AM' ? 'Matin' : 'Après-midi'}
                                             </span>
                                         </div>
-                                        <Button variant="ghost" size="sm" onClick={() => removeExceptionalAvailability(a.id)}>
+                                        <Button variant="ghost" size="icon" onClick={() => removeExceptionalAvailability(a.id)} aria-label="Supprimer la disponibilité exceptionnelle">
                                             <Trash2 className="h-4 w-4 text-red-500" />
                                         </Button>
                                     </div>
