@@ -262,43 +262,44 @@ export class TrainersService {
       };
     }
 
-    const [sessions, unavailabilities, availabilities, trainer] = await Promise.all([
-      this.prisma.session.findMany({
-        where,
-        select: {
-          id: true,
-          date: true,
-          slot: true,
-          status: true,
-          formation: {
-            select: {
-              title: true,
-              durationType: true,
+    const [sessions, unavailabilities, availabilities, trainer] =
+      await Promise.all([
+        this.prisma.session.findMany({
+          where,
+          select: {
+            id: true,
+            date: true,
+            slot: true,
+            status: true,
+            formation: {
+              select: {
+                title: true,
+                durationType: true,
+              },
             },
           },
-        },
-      }),
-      this.prisma.trainerUnavailability.findMany({
-        where: unavailWhere,
-        select: {
-          id: true,
-          date: true,
-          slot: true,
-        },
-      }),
-      this.prisma.trainerAvailability.findMany({
-        where: availWhere,
-        select: {
-          id: true,
-          date: true,
-          slot: true,
-        },
-      }),
-      this.prisma.formateur.findUnique({
-        where: { id: trainerId },
-        select: { defaultAvailableDays: true },
-      }),
-    ]);
+        }),
+        this.prisma.trainerUnavailability.findMany({
+          where: unavailWhere,
+          select: {
+            id: true,
+            date: true,
+            slot: true,
+          },
+        }),
+        this.prisma.trainerAvailability.findMany({
+          where: availWhere,
+          select: {
+            id: true,
+            date: true,
+            slot: true,
+          },
+        }),
+        this.prisma.formateur.findUnique({
+          where: { id: trainerId },
+          select: { defaultAvailableDays: true },
+        }),
+      ]);
 
     return {
       sessions,
