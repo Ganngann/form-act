@@ -54,3 +54,8 @@
 **Vulnerability:** The `@Post("reset-password")` endpoint in `apps/api/src/auth/auth.controller.ts` lacked the `LoginThrottlerGuard` applied to other sensitive authentication endpoints (like `login`, `register`, and `forgot-password`).
 **Learning:** Endpoints that handle sensitive operations, particularly those involving tokens or credentials, must be protected against brute-force attacks and Denial of Service (DoS). Missing rate limiting on a password reset endpoint allows attackers to repeatedly guess reset tokens without restriction.
 **Prevention:** Ensure that all authentication and sensitive operation endpoints consistently implement rate limiting or throttling mechanisms. Regularly audit controllers to verify that decorators like `@UseGuards(LoginThrottlerGuard)` are applied uniformly.
+
+## 2024-06-16 - Add timeout to external API calls
+**Vulnerability:** External `fetch` call to VIES API lacked a timeout, leading to potential DoS if the third-party API is slow or unresponsive.
+**Learning:** `fetch` in Node.js does not have a default timeout, meaning requests can hang indefinitely.
+**Prevention:** Always enforce a strict timeout using an `AbortController` and `setTimeout` for outbound `fetch` requests.
