@@ -82,6 +82,31 @@ export class SessionsService {
 
       where.status = "CONFIRMED";
       where.date = { gte: now, lte: in14Days };
+
+      // OPTIMIZATION: 2-step Prisma query pattern for complex JSON filtering
+      // Fetch minimal fields to minimize memory footprint
+      const candidates = await this.prisma.session.findMany({
+        where,
+        select: {
+          id: true,
+          location: true,
+          participants: true,
+          logistics: true,
+        },
+      });
+
+      // Filter candidates using JS logic
+      const missingIds = candidates
+        .filter(
+          (s) => !this.isLogisticsStrictlyComplete(s as unknown as Session),
+        )
+        .map((s) => s.id);
+
+      // Early return completely bypasses the heavy DB query with relations
+      if (missingIds.length === 0) return [];
+
+      // Restrict the final full query to matching IDs
+      where.id = { in: missingIds };
     } else if (filter === "MISSING_PROOF") {
       where.date = { lt: new Date() };
       where.status = "CONFIRMED";
@@ -93,7 +118,7 @@ export class SessionsService {
       where.billedAt = { not: null };
     }
 
-    const sessions = await this.prisma.session.findMany({
+    return this.prisma.session.findMany({
       where,
       include: {
         client: {
@@ -108,12 +133,6 @@ export class SessionsService {
         date: filter === "ARCHIVED" ? "desc" : "asc",
       },
     });
-
-    if (filter === "MISSING_LOGISTICS") {
-      return sessions.filter((s) => !this.isLogisticsStrictlyComplete(s));
-    }
-
-    return sessions;
   }
 
   async findByUserId(userId: string, role: string) {
@@ -481,8 +500,9 @@ export class SessionsService {
         })
         .then(
           (sessions) =>
-            sessions.filter((s) => !this.isLogisticsStrictlyComplete(s as any))
-              .length,
+            sessions.filter(
+              (s) => !this.isLogisticsStrictlyComplete(s as unknown as Session),
+            ).length,
         ),
 
       // 4. Feuilles de présence manquantes (Session passée, status CONFIRMED ou PROOF_RECEIVED, mais proofUrl null)
