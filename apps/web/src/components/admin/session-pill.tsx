@@ -20,6 +20,7 @@ export function SessionPill({ session, onClick }: SessionPillProps) {
         colorClass
       )}
       title={`${clientName} (${slotLabel})`}
+      aria-label={`Session pour ${clientName} le ${slotLabel}`}
     >
       <span className="font-bold mr-1">{slotLabel}</span>
       {clientName}
