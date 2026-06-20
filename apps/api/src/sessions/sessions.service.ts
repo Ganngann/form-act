@@ -93,6 +93,33 @@ export class SessionsService {
       where.billedAt = { not: null };
     }
 
+    // Performance optimization: 2-step Prisma query pattern.
+    // Instead of eagerly fetching all nested relations (client, trainer, formation) for EVERY record
+    // just to filter them in JavaScript, we first fetch only the minimal fields required by the validation logic.
+    // Expected impact: Drastically reduces memory overhead and N+1 query performance issues when the dataset grows,
+    // only fetching the heavy related data for the specific IDs that match the filter.
+    if (filter === "MISSING_LOGISTICS") {
+      const minimalSessions = await this.prisma.session.findMany({
+        where,
+        select: {
+          id: true,
+          location: true,
+          participants: true,
+          logistics: true,
+        },
+      });
+
+      const validIds = minimalSessions
+        .filter(
+          (s) => !this.isLogisticsStrictlyComplete(s as unknown as Session),
+        )
+        .map((s) => s.id);
+
+      if (validIds.length === 0) return [];
+
+      where.id = { in: validIds };
+    }
+
     const sessions = await this.prisma.session.findMany({
       where,
       include: {
@@ -108,10 +135,6 @@ export class SessionsService {
         date: filter === "ARCHIVED" ? "desc" : "asc",
       },
     });
-
-    if (filter === "MISSING_LOGISTICS") {
-      return sessions.filter((s) => !this.isLogisticsStrictlyComplete(s));
-    }
 
     return sessions;
   }
