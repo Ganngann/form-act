@@ -82,6 +82,27 @@ export class SessionsService {
 
       where.status = "CONFIRMED";
       where.date = { gte: now, lte: in14Days };
+
+      // ⚡ Bolt: 2-step Prisma query pattern. Fetch minimal fields first to evaluate
+      // complex JS logic and gather matching IDs. This prevents fetching full
+      // relational data (client, trainer, formation) for sessions that will be discarded.
+      const candidateSessions = await this.prisma.session.findMany({
+        where,
+        select: {
+          id: true,
+          location: true,
+          participants: true,
+          logistics: true,
+        },
+      });
+
+      const missingLogisticsIds = candidateSessions
+        .filter((s) => !this.isLogisticsStrictlyComplete(s as any))
+        .map((s) => s.id);
+
+      if (missingLogisticsIds.length === 0) return [];
+
+      where.id = { in: missingLogisticsIds };
     } else if (filter === "MISSING_PROOF") {
       where.date = { lt: new Date() };
       where.status = "CONFIRMED";
@@ -108,10 +129,6 @@ export class SessionsService {
         date: filter === "ARCHIVED" ? "desc" : "asc",
       },
     });
-
-    if (filter === "MISSING_LOGISTICS") {
-      return sessions.filter((s) => !this.isLogisticsStrictlyComplete(s));
-    }
 
     return sessions;
   }

@@ -22,3 +22,6 @@
 ## 2024-05-18 - [O(N) Filtering in Calendar Rendering Loops]
 **Learning:** In heavily used hooks like `useBookingLogic` which compute disabled dates dynamically during calendar rendering, performing array `.filter()` operations on every single date evaluation creates significant CPU overhead `O(D * N)` where D=days rendered and N=total sessions/unavailabilities.
 **Action:** Use `useMemo` to pre-compute lookup maps (`sessionsMap`, `unavailabilitiesMap`) keyed by date string (e.g., `yyyy-MM-dd`). This reduces the lookup complexity to O(1) during the date evaluation loop, improving responsiveness when users switch trainers or navigate calendar months.
+## 2024-06-21 - Optimize MISSING_LOGISTICS query memory overhead
+**Learning:** The 'MISSING_LOGISTICS' filter fetched all relational data (`client`, `trainer`, `formation`) for all sessions before applying JS filtering. For large datasets, fetching complex nested relations for items that will simply be discarded wastes significant database and memory resources.
+**Action:** Apply the 2-step Prisma query pattern. Fetch only minimal fields (`id`, `location`, `participants`, `logistics`) first, filter in JS, and then fetch full relations only for the matching IDs, adding an early return if no IDs match.
