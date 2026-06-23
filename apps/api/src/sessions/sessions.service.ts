@@ -93,6 +93,30 @@ export class SessionsService {
       where.billedAt = { not: null };
     }
 
+    if (filter === "MISSING_LOGISTICS") {
+      const candidates = await this.prisma.session.findMany({
+        where,
+        select: {
+          id: true,
+          location: true,
+          participants: true,
+          logistics: true,
+        },
+      });
+
+      const missingIds = candidates
+        .filter(
+          (s) => !this.isLogisticsStrictlyComplete(s as unknown as Session),
+        )
+        .map((s) => s.id);
+
+      if (missingIds.length === 0) {
+        return [];
+      }
+
+      where.id = { in: missingIds };
+    }
+
     const sessions = await this.prisma.session.findMany({
       where,
       include: {
@@ -108,10 +132,6 @@ export class SessionsService {
         date: filter === "ARCHIVED" ? "desc" : "asc",
       },
     });
-
-    if (filter === "MISSING_LOGISTICS") {
-      return sessions.filter((s) => !this.isLogisticsStrictlyComplete(s));
-    }
 
     return sessions;
   }
@@ -481,7 +501,7 @@ export class SessionsService {
         })
         .then(
           (sessions) =>
-            sessions.filter((s) => !this.isLogisticsStrictlyComplete(s as any))
+            sessions.filter((s) => !this.isLogisticsStrictlyComplete(s as unknown as Session))
               .length,
         ),
 
