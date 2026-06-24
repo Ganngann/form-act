@@ -11,3 +11,7 @@
 ## 2024-05-21 - Added aria-label to TrainerActions dropdown
 **Learning:** Found an icon-only button triggering a dropdown menu in `TrainerActions.tsx` that lacked a proper `aria-label`. The generic screen-reader only text ("Open menu") was confusing, especially in a French application context where it should describe the specific action.
 **Action:** Always add context-specific `aria-label`s to icon-only buttons triggering dropdown menus, ensuring the label matches the language of the application (e.g., "Actions du formateur").
+
+## 2024-06-24 - Accessibility for shadcn/ui DropdownMenu triggers
+**Learning:** Found multiple instances where `sr-only` text (often generic like "Open menu") was redundantly nested within shadcn/ui's `<DropdownMenuTrigger>` buttons. The memory instructions indicate that Radix UI primitives handle accessibility state attributes automatically, and we should favor `aria-label` directly on the button instead of inner `sr-only` text to avoid redundant or unlocalized announcements.
+**Action:** Remove `<span className="sr-only">` elements within `<DropdownMenuTrigger>` buttons and replace them with localized `aria-label` attributes directly on the trigger `<Button>` itself.
