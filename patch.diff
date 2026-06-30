@@ -1,0 +1,10 @@
+--- apps/api/src/sessions/sessions.service.ts
++++ apps/api/src/sessions/sessions.service.ts
+@@ -493,7 +493,7 @@
+         })
+         .then(
+           (sessions) =>
+-            sessions.filter((s) => !this.isLogisticsStrictlyComplete(s as any))
++            sessions.filter((s) => !this.isLogisticsStrictlyComplete(s as unknown as Session))
+               .length,
+         ),
