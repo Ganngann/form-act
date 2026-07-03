@@ -135,8 +135,7 @@ export function FormationsTable({
                   <TableCell className="pr-8 py-4 text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-                        <Button variant="ghost" className="h-8 w-8 p-0 hover:bg-gray-100 rounded-lg text-muted-foreground">
-                          <span className="sr-only">Open menu</span>
+                        <Button variant="ghost" aria-label="Actions de la formation" className="h-8 w-8 p-0 hover:bg-gray-100 rounded-lg text-muted-foreground">
                           <MoreHorizontal className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>

@@ -192,8 +192,7 @@ export function CategoriesTable({ initialCategories }: CategoriesTableProps) {
                     ) : (
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" className="h-8 w-8 p-0 hover:bg-gray-100 rounded-lg text-muted-foreground">
-                            <span className="sr-only">Ouvrir le menu</span>
+                          <Button variant="ghost" aria-label="Actions de la catégorie" className="h-8 w-8 p-0 hover:bg-gray-100 rounded-lg text-muted-foreground">
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
