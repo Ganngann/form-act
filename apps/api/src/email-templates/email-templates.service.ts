@@ -121,20 +121,22 @@ export class EmailTemplatesService {
     if (templateRecord.variables) {
       try {
         variablesList = JSON.parse(templateRecord.variables);
-      } catch (e) {
+      } catch {
         variablesList = [];
       }
     }
 
-    for (const variable of variablesList) {
-      const regex = new RegExp(`{{${variable}}}`, "g");
-      subject = subject.replace(regex, `[${variable}]`);
-      body = body.replace(regex, `[${variable}]`);
-    }
+    // Fast, single-pass variable replacement: {{variableName}}
+    // O(M) complexity instead of O(N * M)
+    const replacer = (match: string, key: string) => {
+      if (variablesList.includes(key)) {
+        return `[${key}]`;
+      }
+      return "[Test]";
+    };
 
-    // Also catch any remaining {{anything}} just in case
-    subject = subject.replace(/{{.+?}}/g, "[Test]");
-    body = body.replace(/{{.+?}}/g, "[Test]");
+    subject = subject.replace(/{{(.+?)}}/g, replacer);
+    body = body.replace(/{{(.+?)}}/g, replacer);
 
     await this.emailService.sendEmail(dto.email, subject, body);
 

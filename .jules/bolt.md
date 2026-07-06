@@ -22,3 +22,7 @@
 ## 2024-05-18 - [O(N) Filtering in Calendar Rendering Loops]
 **Learning:** In heavily used hooks like `useBookingLogic` which compute disabled dates dynamically during calendar rendering, performing array `.filter()` operations on every single date evaluation creates significant CPU overhead `O(D * N)` where D=days rendered and N=total sessions/unavailabilities.
 **Action:** Use `useMemo` to pre-compute lookup maps (`sessionsMap`, `unavailabilitiesMap`) keyed by date string (e.g., `yyyy-MM-dd`). This reduces the lookup complexity to O(1) during the date evaluation loop, improving responsiveness when users switch trainers or navigate calendar months.
+
+## 2024-05-24 - Single-pass Template Interpolation
+**Learning:** Using dynamic `new RegExp` inside a loop for template string replacement is O(N * M) and inefficient.
+**Action:** Always use a single-pass global replace pattern like `replace(/{{(.+?)}}/g, replacer)` instead of dynamically generating and evaluating a RegExp for each variable inside a loop to improve performance to O(M).
