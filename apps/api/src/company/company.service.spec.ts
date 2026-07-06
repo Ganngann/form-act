@@ -52,6 +52,7 @@ describe("CompanyService", () => {
       });
       expect(global.fetch).toHaveBeenCalledWith(
         "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/BE/vat/123456789",
+        expect.objectContaining({ signal: expect.any(AbortSignal) }),
       );
     });
 
@@ -93,6 +94,17 @@ describe("CompanyService", () => {
           "Error connecting to VIES",
           HttpStatus.INTERNAL_SERVER_ERROR,
         ),
+      );
+    });
+
+    it("should throw GATEWAY_TIMEOUT on timeout exception (AbortError)", async () => {
+      jest.spyOn(console, "error").mockImplementation();
+      const abortError = new Error("The operation was aborted");
+      abortError.name = "AbortError";
+      (global.fetch as jest.Mock).mockRejectedValue(abortError);
+
+      await expect(service.validateVat("BE123456789")).rejects.toThrow(
+        new HttpException("VIES API timeout", HttpStatus.GATEWAY_TIMEOUT),
       );
     });
   });

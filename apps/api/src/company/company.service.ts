@@ -13,9 +13,13 @@ export class CompanyService {
     const countryCode = cleanVat.substring(0, 2);
     const vatNumber = cleanVat.substring(2);
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
+
     try {
       const response = await fetch(
         `https://ec.europa.eu/taxation_customs/vies/rest-api/ms/${countryCode}/vat/${vatNumber}`,
+        { signal: controller.signal },
       );
 
       if (!response.ok) {
@@ -49,10 +53,16 @@ export class CompanyService {
     } catch (error) {
       console.error("VIES Exception:", error);
       if (error instanceof HttpException) throw error;
+
+      const isAbortError = (error as Error).name === "AbortError";
       throw new HttpException(
-        "Error connecting to VIES",
-        HttpStatus.INTERNAL_SERVER_ERROR,
+        isAbortError ? "VIES API timeout" : "Error connecting to VIES",
+        isAbortError
+          ? HttpStatus.GATEWAY_TIMEOUT
+          : HttpStatus.INTERNAL_SERVER_ERROR,
       );
+    } finally {
+      clearTimeout(timeoutId);
     }
   }
 }
