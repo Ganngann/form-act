@@ -93,6 +93,27 @@ export class SessionsService {
       where.billedAt = { not: null };
     }
 
+    if (filter === "MISSING_LOGISTICS") {
+      // ⚡ Bolt: 2-step query optimization for MISSING_LOGISTICS to reduce memory overhead
+      const minimalSessions = await this.prisma.session.findMany({
+        where,
+        select: {
+          id: true,
+          location: true,
+          participants: true,
+          logistics: true,
+        },
+      });
+
+      const invalidIds = minimalSessions
+        .filter((s) => !this.isLogisticsStrictlyComplete(s))
+        .map((s) => s.id);
+
+      if (invalidIds.length === 0) return [];
+
+      where.id = { in: invalidIds };
+    }
+
     const sessions = await this.prisma.session.findMany({
       where,
       include: {
@@ -108,10 +129,6 @@ export class SessionsService {
         date: filter === "ARCHIVED" ? "desc" : "asc",
       },
     });
-
-    if (filter === "MISSING_LOGISTICS") {
-      return sessions.filter((s) => !this.isLogisticsStrictlyComplete(s));
-    }
 
     return sessions;
   }
@@ -481,8 +498,7 @@ export class SessionsService {
         })
         .then(
           (sessions) =>
-            sessions.filter((s) => !this.isLogisticsStrictlyComplete(s as any))
-              .length,
+            sessions.filter((s) => !this.isLogisticsStrictlyComplete(s)).length,
         ),
 
       // 4. Feuilles de présence manquantes (Session passée, status CONFIRMED ou PROOF_RECEIVED, mais proofUrl null)
@@ -512,7 +528,9 @@ export class SessionsService {
     };
   }
 
-  isLogisticsStrictlyComplete(session: Session): boolean {
+  isLogisticsStrictlyComplete(
+    session: Pick<Session, "location" | "participants" | "logistics">,
+  ): boolean {
     // 1. Location present
     if (!session.location || session.location.trim() === "") return false;
 
