@@ -253,7 +253,9 @@ describe("TrainersController", () => {
   describe("addExceptionalAvailability", () => {
     it("should allow Owner", async () => {
       mockTrainersService.findOne.mockResolvedValue({ id: "1", userId: "u1" });
-      mockTrainersService.addExceptionalAvailability = jest.fn().mockResolvedValue({});
+      mockTrainersService.addExceptionalAvailability = jest
+        .fn()
+        .mockResolvedValue({});
       await controller.addExceptionalAvailability(
         "1",
         { date: "2024-01-01", slot: "AM" },
@@ -277,7 +279,9 @@ describe("TrainersController", () => {
   describe("removeExceptionalAvailability", () => {
     it("should allow Owner", async () => {
       mockTrainersService.findOne.mockResolvedValue({ id: "1", userId: "u1" });
-      mockTrainersService.removeExceptionalAvailability = jest.fn().mockResolvedValue({});
+      mockTrainersService.removeExceptionalAvailability = jest
+        .fn()
+        .mockResolvedValue({});
       await controller.removeExceptionalAvailability("1", "avail1", {
         user: { role: "TRAINER", userId: "u1" },
       });
