@@ -52,6 +52,7 @@ describe("CompanyService", () => {
       });
       expect(global.fetch).toHaveBeenCalledWith(
         "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/BE/vat/123456789",
+        expect.objectContaining({ signal: expect.any(AbortSignal) }),
       );
     });
 
