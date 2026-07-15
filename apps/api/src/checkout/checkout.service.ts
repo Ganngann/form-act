@@ -25,6 +25,12 @@ export class CheckoutService {
       throw new BadRequestException("Password is required for new users.");
     }
 
+    if (user) {
+      throw new BadRequestException(
+        "Un compte avec cet email existe déjà. Veuillez vous connecter pour continuer.",
+      );
+    }
+
     // Atomic transaction
     const result = await this.prisma.$transaction(async (tx) => {
       // 1. Get or Create User
