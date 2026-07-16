@@ -41,9 +41,11 @@ export class DispatcherService {
             },
           ],
         },
-        include: {
-          predilectionZones: true,
-          expertiseZones: true,
+        // ⚡ Bolt: Use select to prevent over-fetching as only basic info is needed
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
         },
       });
     } else {
@@ -54,9 +56,11 @@ export class DispatcherService {
             some: { id: zoneId },
           },
         },
-        include: {
-          predilectionZones: true,
-          expertiseZones: true,
+        // ⚡ Bolt: Use select to prevent over-fetching as only basic info is needed
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
         },
       });
     }

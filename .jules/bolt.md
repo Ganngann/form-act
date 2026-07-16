@@ -22,3 +22,6 @@
 ## 2024-05-18 - [O(N) Filtering in Calendar Rendering Loops]
 **Learning:** In heavily used hooks like `useBookingLogic` which compute disabled dates dynamically during calendar rendering, performing array `.filter()` operations on every single date evaluation creates significant CPU overhead `O(D * N)` where D=days rendered and N=total sessions/unavailabilities.
 **Action:** Use `useMemo` to pre-compute lookup maps (`sessionsMap`, `unavailabilitiesMap`) keyed by date string (e.g., `yyyy-MM-dd`). This reduces the lookup complexity to O(1) during the date evaluation loop, improving responsiveness when users switch trainers or navigate calendar months.
+## 2026-07-16 - Prevent over-fetching in DispatcherService
+**Learning:** The frontend only requires a small subset of trainer data (id, firstName, lastName) for the dropdown, but the backend was using `include` to eagerly load full `predilectionZones` and `expertiseZones` relationships, causing unnecessary database load and memory overhead.
+**Action:** Use Prisma's `select` instead of `include` when the caller only needs specific fields, to avoid over-fetching and improve query performance.
