@@ -11,3 +11,6 @@
 ## 2024-05-21 - Added aria-label to TrainerActions dropdown
 **Learning:** Found an icon-only button triggering a dropdown menu in `TrainerActions.tsx` that lacked a proper `aria-label`. The generic screen-reader only text ("Open menu") was confusing, especially in a French application context where it should describe the specific action.
 **Action:** Always add context-specific `aria-label`s to icon-only buttons triggering dropdown menus, ensuring the label matches the language of the application (e.g., "Actions du formateur").
+## 2024-07-18 - Keyboard visibility for hover-revealed buttons
+**Learning:** Found action buttons (like remove image) that were hidden by default (`opacity-0`) and revealed on hover (`group-hover:opacity-100`), but remained completely invisible when navigated via keyboard. This prevents keyboard-only users from seeing what action they are focused on.
+**Action:** Always pair `group-hover:opacity-100` with `focus-visible:opacity-100` on interactive elements to ensure they become visible when receiving keyboard focus.
