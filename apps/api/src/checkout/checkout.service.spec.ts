@@ -90,24 +90,16 @@ describe("CheckoutService", () => {
       trainerId: "trainer-1",
     };
 
-    it("should use existing user if user already exists", async () => {
+    it("should throw BadRequestException if user already exists", async () => {
       const existingUser = { id: "1", email: "test@example.com" } as User;
-      const mockSession = {
-        id: "s1",
-        status: "PENDING_APPROVAL",
-      } as unknown as Session;
 
       jest.spyOn(prisma.user, "findUnique").mockResolvedValue(existingUser);
 
-      mockTx.client.findUnique.mockResolvedValue(null);
-      mockTx.client.create.mockResolvedValue({ id: "c1", userId: "1" });
-      mockTx.session.findFirst.mockResolvedValue(null);
-      mockTx.session.create.mockResolvedValue(mockSession);
-
-      await expect(service.processCheckout(mockDto)).resolves.not.toThrow();
-
-      expect(mockTx.user.create).not.toHaveBeenCalled();
-      expect(mockTx.client.create).toHaveBeenCalled();
+      await expect(service.processCheckout(mockDto)).rejects.toThrow(
+        new BadRequestException(
+          "An account with this email already exists. Please log in to complete your booking.",
+        ),
+      );
     });
 
     it("should throw BadRequestException if client already exists and belongs to another user", async () => {

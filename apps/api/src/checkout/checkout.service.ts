@@ -21,6 +21,12 @@ export class CheckoutService {
       include: { client: true },
     });
 
+    if (user) {
+      throw new BadRequestException(
+        "An account with this email already exists. Please log in to complete your booking.",
+      );
+    }
+
     if (!user && !data.password) {
       throw new BadRequestException("Password is required for new users.");
     }
