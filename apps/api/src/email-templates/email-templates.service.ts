@@ -126,15 +126,17 @@ export class EmailTemplatesService {
       }
     }
 
-    for (const variable of variablesList) {
-      const regex = new RegExp(`{{${variable}}}`, "g");
-      subject = subject.replace(regex, `[${variable}]`);
-      body = body.replace(regex, `[${variable}]`);
-    }
+    // Optimize interpolation: O(M) single-pass global replace instead of O(N * M) RegExp loop
+    const varsSet = new Set(variablesList);
+    const replacer = (match: string, key: string) => {
+      if (varsSet.has(key)) {
+        return `[${key}]`;
+      }
+      return "[Test]"; // Catch any remaining {{anything}} just in case
+    };
 
-    // Also catch any remaining {{anything}} just in case
-    subject = subject.replace(/{{.+?}}/g, "[Test]");
-    body = body.replace(/{{.+?}}/g, "[Test]");
+    subject = subject.replace(/{{(.+?)}}/g, replacer);
+    body = body.replace(/{{(.+?)}}/g, replacer);
 
     await this.emailService.sendEmail(dto.email, subject, body);
 
