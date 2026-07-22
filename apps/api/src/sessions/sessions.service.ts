@@ -93,6 +93,41 @@ export class SessionsService {
       where.billedAt = { not: null };
     }
 
+    if (filter === "MISSING_LOGISTICS") {
+      // ⚡ Bolt: 2-step Prisma query optimization to prevent N+1 memory overhead.
+      // Fetch only the minimal fields required for JS-filtering.
+      const minimalSessions = await this.prisma.session.findMany({
+        where,
+        select: {
+          id: true,
+          location: true,
+          participants: true,
+          logistics: true,
+        },
+      });
+
+      const missingLogisticsIds = minimalSessions
+        .filter(
+          (s) =>
+            !this.isLogisticsStrictlyComplete(
+              s as Pick<Session, "location" | "participants" | "logistics"> &
+                Partial<Session>,
+            ),
+        )
+        .map((s) => s.id);
+
+      if (missingLogisticsIds.length === 0) return [];
+
+      where.AND = [
+        ...(where.AND
+          ? Array.isArray(where.AND)
+            ? where.AND
+            : [where.AND]
+          : []),
+        { id: { in: missingLogisticsIds } },
+      ];
+    }
+
     const sessions = await this.prisma.session.findMany({
       where,
       include: {
@@ -108,10 +143,6 @@ export class SessionsService {
         date: filter === "ARCHIVED" ? "desc" : "asc",
       },
     });
-
-    if (filter === "MISSING_LOGISTICS") {
-      return sessions.filter((s) => !this.isLogisticsStrictlyComplete(s));
-    }
 
     return sessions;
   }
@@ -481,8 +512,16 @@ export class SessionsService {
         })
         .then(
           (sessions) =>
-            sessions.filter((s) => !this.isLogisticsStrictlyComplete(s as any))
-              .length,
+            sessions.filter(
+              (s) =>
+                !this.isLogisticsStrictlyComplete(
+                  s as Pick<
+                    Session,
+                    "location" | "participants" | "logistics"
+                  > &
+                    Partial<Session>,
+                ),
+            ).length,
         ),
 
       // 4. Feuilles de présence manquantes (Session passée, status CONFIRMED ou PROOF_RECEIVED, mais proofUrl null)
@@ -512,7 +551,7 @@ export class SessionsService {
     };
   }
 
-  isLogisticsStrictlyComplete(session: Session): boolean {
+  isLogisticsStrictlyComplete(session: Pick<Session, "location" | "participants" | "logistics"> & Partial<Session>): boolean {
     // 1. Location present
     if (!session.location || session.location.trim() === "") return false;
 
