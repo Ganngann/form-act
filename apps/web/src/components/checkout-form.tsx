@@ -133,6 +133,7 @@ export function CheckoutForm({ formationId, trainerId, date, slot, isLoggedIn, f
             const res = await fetch(`${API_URL}/checkout`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
+                credentials: "include",
                 body: JSON.stringify(payload)
             })
 
