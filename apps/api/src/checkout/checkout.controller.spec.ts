@@ -2,6 +2,8 @@ import { Test, TestingModule } from "@nestjs/testing";
 import { CheckoutController } from "./checkout.controller";
 import { CheckoutService } from "./checkout.service";
 import { CreateBookingDto } from "./create-booking.dto";
+import { UnauthorizedException } from "@nestjs/common";
+import { Request } from "express";
 
 describe("CheckoutController", () => {
   let controller: CheckoutController;
@@ -33,11 +35,25 @@ describe("CheckoutController", () => {
   describe("checkout", () => {
     it("should process checkout", async () => {
       const dto = new CreateBookingDto();
+      dto.email = "test@example.com";
+      const req = { user: { email: "test@example.com" } } as unknown as Request;
       mockCheckoutService.processCheckout.mockResolvedValue({ success: true });
 
-      const result = await controller.checkout(dto);
+      const result = await controller.checkout(dto, req);
       expect(result).toEqual({ success: true });
-      expect(service.processCheckout).toHaveBeenCalledWith(dto);
+      expect(service.processCheckout).toHaveBeenCalledWith(dto, req.user);
+    });
+
+    it("should throw UnauthorizedException if email mismatches", async () => {
+      const dto = new CreateBookingDto();
+      dto.email = "test@example.com";
+      const req = {
+        user: { email: "different@example.com" },
+      } as unknown as Request;
+
+      await expect(controller.checkout(dto, req)).rejects.toThrow(
+        UnauthorizedException,
+      );
     });
   });
 });
