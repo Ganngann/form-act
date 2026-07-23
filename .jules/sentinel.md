@@ -33,7 +33,7 @@
 **Learning:** `path.join` handles absolute path arguments by replacing earlier path segments. A user input of `/etc/passwd` will become the root.
 **Prevention:** To safely construct paths, use `path.join` for the trusted base path, then `path.resolve(basePath, filename)`, followed by an explicit validation `targetPath.startsWith(basePath + path.sep)`. This ensures absolute payloads evaluate properly but fail the boundary verification check.
 
-## $(date +%Y-%m-%d) - XSS Vulnerability in dangerouslySetInnerHTML
+## 2024-07-23 - XSS Vulnerability in dangerouslySetInnerHTML
 **Vulnerability:** Unsanitized user inputs and dynamic content (e.g. `hero.title`, `legal content`) were rendered directly to the DOM in `apps/web` components via React's `dangerouslySetInnerHTML`.
 **Learning:** By default, dynamic or admin-provided content rendered with `dangerouslySetInnerHTML` allows execution of malicious scripts if an attacker can inject an `<script>` or `<img onerror=...>` tag into the data source.
 **Prevention:** Always wrap dynamically rendered HTML content with a sanitizer library like `sanitize-html`. Use custom configurations to preserve necessary layout tags and classes (e.g. `class` and `className` attributes) so structural styles are not stripped out.
@@ -42,7 +42,7 @@
 **Vulnerability:** The `@Get(":id/missions")` endpoint in `TrainersController` was missing the `@UseGuards(AuthGuard("jwt"))` decorator and authorization checks. This allowed unauthenticated users to enumerate and view sensitive trainer mission data (locations, dates, client info, etc.).
 **Learning:** When adding new endpoints that return specific user data to an otherwise partially-public controller (like `TrainersController`, which has a `/public` endpoint), it is easy to omit authentication decorators, exposing sensitive data.
 **Prevention:** Enforce a "Deny by Default" architecture (e.g., using global Guards) where routes must explicitly be made public (via a `@Public()` decorator), rather than relying on developers to remember to add `@UseGuards` to every private endpoint.
-## $(date +%Y-%m-%d) - Fix Excessive Data Exposure in Prisma Queries
+## 2024-07-23 - Fix Excessive Data Exposure in Prisma Queries
 **Vulnerability:** Prisma queries utilizing `include: { user: true }` were fetching the entire `User` object, including hashed passwords, reset tokens, and salts, from the database and holding them in memory.
 **Learning:** Even if controllers or DTOs eventually strip sensitive properties before sending the final HTTP response, exposing them at the ORM layer represents a severe defense-in-depth failure. It risks inadvertent leaks via logging, error stack traces, or poorly configured endpoints. Explicitly updating derived types (like `SessionWithRelations`) is required when narrowing query selections.
 **Prevention:** Always use the principle of least privilege in ORM queries. Instead of `include: { user: true }`, explicitly whitelist safe fields using `include: { user: { select: { id: true, email: true, name: true, role: true } } }`.
@@ -54,3 +54,8 @@
 **Vulnerability:** The `@Post("reset-password")` endpoint in `apps/api/src/auth/auth.controller.ts` lacked the `LoginThrottlerGuard` applied to other sensitive authentication endpoints (like `login`, `register`, and `forgot-password`).
 **Learning:** Endpoints that handle sensitive operations, particularly those involving tokens or credentials, must be protected against brute-force attacks and Denial of Service (DoS). Missing rate limiting on a password reset endpoint allows attackers to repeatedly guess reset tokens without restriction.
 **Prevention:** Ensure that all authentication and sensitive operation endpoints consistently implement rate limiting or throttling mechanisms. Regularly audit controllers to verify that decorators like `@UseGuards(LoginThrottlerGuard)` are applied uniformly.
+
+## 2024-07-23 - Account Takeover Risk in Checkout Flow
+**Vulnerability:** The public guest checkout endpoint allowed users to book sessions using an existing email address without authenticating, which could lead to unauthorized mapping of sessions to an existing user account.
+**Learning:** Public or mixed-auth endpoints handling flows that create resources tied to email addresses must explicitly verify identity if the email is already registered.
+**Prevention:** Always use an `OptionalJwtAuthGuard` on guest flows and explicitly check if `req.user` matches the existing account when an email conflict is detected, throwing a `BadRequestException` if unauthenticated.
