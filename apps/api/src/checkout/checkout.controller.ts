@@ -4,17 +4,21 @@ import {
   Body,
   ValidationPipe,
   UsePipes,
+  UseGuards,
+  Request,
 } from "@nestjs/common";
 import { CheckoutService } from "./checkout.service";
 import { CreateBookingDto } from "./create-booking.dto";
+import { OptionalJwtAuthGuard } from "../auth/optional-jwt-auth.guard";
 
 @Controller("checkout")
 export class CheckoutController {
   constructor(private readonly checkoutService: CheckoutService) {}
 
   @Post()
+  @UseGuards(OptionalJwtAuthGuard)
   @UsePipes(new ValidationPipe({ transform: true }))
-  async checkout(@Body() createBookingDto: CreateBookingDto) {
-    return this.checkoutService.processCheckout(createBookingDto);
+  async checkout(@Body() createBookingDto: CreateBookingDto, @Request() req) {
+    return this.checkoutService.processCheckout(createBookingDto, req.user);
   }
 }

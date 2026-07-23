@@ -35,9 +35,10 @@ describe("CheckoutController", () => {
       const dto = new CreateBookingDto();
       mockCheckoutService.processCheckout.mockResolvedValue({ success: true });
 
-      const result = await controller.checkout(dto);
+      const mockReq = { user: { userId: "user1" } };
+      const result = await controller.checkout(dto, mockReq);
       expect(result).toEqual({ success: true });
-      expect(service.processCheckout).toHaveBeenCalledWith(dto);
+      expect(service.processCheckout).toHaveBeenCalledWith(dto, mockReq.user);
     });
   });
 });

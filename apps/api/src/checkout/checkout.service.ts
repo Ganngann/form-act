@@ -13,13 +13,19 @@ export class CheckoutService {
     private emailService: EmailService,
     private emailTemplatesService: EmailTemplatesService,
   ) {}
-
-  async processCheckout(data: CreateBookingDto) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  async processCheckout(data: CreateBookingDto, currentUser?: any) {
     // Check if user exists
     let user = await this.prisma.user.findUnique({
       where: { email: data.email },
       include: { client: true },
     });
+
+    if (user && (!currentUser || currentUser.userId !== user.id)) {
+      throw new BadRequestException(
+        "An account with this email already exists. Please log in.",
+      );
+    }
 
     if (!user && !data.password) {
       throw new BadRequestException("Password is required for new users.");
