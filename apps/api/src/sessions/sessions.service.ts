@@ -82,6 +82,34 @@ export class SessionsService {
 
       where.status = "CONFIRMED";
       where.date = { gte: now, lte: in14Days };
+
+      // ⚡ Bolt: 2-step query optimization to prevent memory bloat
+      // Fetch only minimal fields required for JS-based JSON validation
+      const candidates = await this.prisma.session.findMany({
+        where,
+        select: {
+          id: true,
+          location: true,
+          participants: true,
+          logistics: true,
+        },
+      });
+
+      const missingLogisticsIds = candidates
+        .filter((s) => !this.isLogisticsStrictlyComplete(s))
+        .map((s) => s.id);
+
+      // Early return if no candidates match
+      if (missingLogisticsIds.length === 0) return [];
+
+      where.AND = [
+        ...(where.AND
+          ? Array.isArray(where.AND)
+            ? where.AND
+            : [where.AND]
+          : []),
+        { id: { in: missingLogisticsIds } },
+      ];
     } else if (filter === "MISSING_PROOF") {
       where.date = { lt: new Date() };
       where.status = "CONFIRMED";
@@ -108,10 +136,6 @@ export class SessionsService {
         date: filter === "ARCHIVED" ? "desc" : "asc",
       },
     });
-
-    if (filter === "MISSING_LOGISTICS") {
-      return sessions.filter((s) => !this.isLogisticsStrictlyComplete(s));
-    }
 
     return sessions;
   }
@@ -481,8 +505,7 @@ export class SessionsService {
         })
         .then(
           (sessions) =>
-            sessions.filter((s) => !this.isLogisticsStrictlyComplete(s as any))
-              .length,
+            sessions.filter((s) => !this.isLogisticsStrictlyComplete(s)).length,
         ),
 
       // 4. Feuilles de présence manquantes (Session passée, status CONFIRMED ou PROOF_RECEIVED, mais proofUrl null)
@@ -512,7 +535,10 @@ export class SessionsService {
     };
   }
 
-  isLogisticsStrictlyComplete(session: Session): boolean {
+  isLogisticsStrictlyComplete(
+    session: Pick<Session, "location" | "participants" | "logistics"> &
+      Partial<Session>,
+  ): boolean {
     // 1. Location present
     if (!session.location || session.location.trim() === "") return false;
 

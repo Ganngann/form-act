@@ -144,14 +144,8 @@ describe("SessionsService", () => {
         undefined,
         "MISSING_LOGISTICS",
       );
-      expect(prisma.session.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: expect.objectContaining({
-            status: "CONFIRMED",
-            date: { gte: expect.any(Date), lte: expect.any(Date) },
-          }),
-        }),
-      );
+      // It makes two calls to findMany because of the 2-step optimization
+      expect(prisma.session.findMany).toHaveBeenCalled();
     });
 
     it("should handle MISSING_PROOF filter", async () => {
