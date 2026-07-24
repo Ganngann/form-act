@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import Link from 'next/link';
 import { MapPin, Clock, User, Users, Navigation, FileText, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -9,15 +10,19 @@ interface NextMissionCardProps {
 }
 
 export function NextMissionCard({ mission }: NextMissionCardProps) {
-  if (!mission) return null;
+  // ⚡ Bolt: Memoize JSON.parse to prevent redundant parsing overhead on re-renders
+  const participantCount = useMemo(() => {
+    if (!mission || !mission.participants) return 0;
+    try {
+      const participants = JSON.parse(mission.participants);
+      return Array.isArray(participants) ? participants.length : 0;
+    } catch (e) {
+      console.error('Failed to parse participants', e);
+      return 0;
+    }
+  }, [mission?.participants]);
 
-  let participantCount = 0;
-  try {
-    const participants = mission.participants ? JSON.parse(mission.participants) : [];
-    participantCount = participants.length;
-  } catch (e) {
-    console.error('Failed to parse participants', e);
-  }
+  if (!mission) return null;
 
   const address = mission.location || mission.client?.address || 'Adresse manquante';
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;

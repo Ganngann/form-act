@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { Package, Wifi, FileText, Tv } from "lucide-react";
 
 interface LogisticsSummaryProps {
@@ -7,7 +8,23 @@ interface LogisticsSummaryProps {
 }
 
 export function LogisticsSummary({ logistics }: LogisticsSummaryProps) {
-    if (!logistics) {
+    // ⚡ Bolt: Memoize JSON.parse to prevent redundant parsing overhead on re-renders
+    const { log, error } = useMemo(() => {
+        if (!logistics) return { log: null, error: false };
+        try {
+            const parsed = JSON.parse(logistics);
+            return { log: parsed, error: false };
+        } catch (e) {
+            console.error("Failed to parse logistics JSON:", e);
+            return { log: null, error: true };
+        }
+    }, [logistics]);
+
+    if (error) {
+        return <pre className="text-xs p-4 bg-red-50 text-red-600 rounded-xl">{logistics}</pre>;
+    }
+
+    if (!log) {
         return (
             <p className="text-muted-foreground italic text-sm p-4 bg-muted/20 rounded-xl">
                 Aucune information logistique renseignée.
@@ -15,10 +32,8 @@ export function LogisticsSummary({ logistics }: LogisticsSummaryProps) {
         );
     }
 
-    try {
-        const log = JSON.parse(logistics);
-        return (
-            <div className="space-y-4">
+    return (
+        <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-3">
                     <div className="bg-muted/10 p-3 rounded-xl border border-border/50">
                         <span className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Wifi</span>
@@ -65,8 +80,4 @@ export function LogisticsSummary({ logistics }: LogisticsSummaryProps) {
                 )}
             </div>
         );
-    } catch (e) {
-        console.error("Failed to parse logistics JSON:", e);
-        return <pre className="text-xs p-4 bg-red-50 text-red-600 rounded-xl">{logistics}</pre>;
-    }
 }
