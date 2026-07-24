@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -62,9 +62,22 @@ export function SessionLogisticsManager({ session }: { session: Session }) {
     const [open, setOpen] = useState(false);
     const [loading, setLoading] = useState(false);
 
-    // Parse initial data
-    const initialLogistics = session.logistics ? JSON.parse(session.logistics) : {};
-    const initialParticipants: Participant[] = session.participants ? JSON.parse(session.participants) : [];
+    // ⚡ Bolt: Memoize JSON parsing to avoid redundant work during re-renders
+    const initialLogistics = useMemo(() => {
+        try {
+            return session.logistics ? JSON.parse(session.logistics) : {};
+        } catch {
+            return {};
+        }
+    }, [session.logistics]);
+
+    const initialParticipants: Participant[] = useMemo(() => {
+        try {
+            return session.participants ? JSON.parse(session.participants) : [];
+        } catch {
+            return [];
+        }
+    }, [session.participants]);
 
     const form = useForm<LogisticsFormValues>({
         resolver: zodResolver(logisticsSchema),

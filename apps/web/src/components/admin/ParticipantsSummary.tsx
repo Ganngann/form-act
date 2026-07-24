@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Participant } from "@/types/formation";
 
@@ -8,7 +9,22 @@ interface ParticipantsSummaryProps {
 }
 
 export function ParticipantsSummary({ participants }: ParticipantsSummaryProps) {
-    if (!participants) {
+    // ⚡ Bolt: Memoize JSON.parse to prevent redundant parsing overhead on re-renders
+    const { parts, error } = useMemo(() => {
+        if (!participants) return { parts: null, error: false };
+        try {
+            const parsed = JSON.parse(participants);
+            return { parts: parsed, error: false };
+        } catch (e) {
+            return { parts: null, error: true };
+        }
+    }, [participants]);
+
+    if (error) {
+        return <p className="text-destructive text-sm font-bold p-4 bg-red-50 rounded-xl">Erreur de format des participants</p>;
+    }
+
+    if (!parts) {
         return (
             <p className="text-muted-foreground italic text-sm p-4 bg-muted/20 rounded-xl">
                 Liste vide pour le moment.
@@ -16,18 +32,16 @@ export function ParticipantsSummary({ participants }: ParticipantsSummaryProps) 
         );
     }
 
-    try {
-        const parts = JSON.parse(participants);
-        if (!Array.isArray(parts) || parts.length === 0) {
-            return (
-                <p className="text-muted-foreground italic text-sm p-4 bg-muted/20 rounded-xl">
-                    Aucun participant inscrit.
-                </p>
-            );
-        }
-
+    if (!Array.isArray(parts) || parts.length === 0) {
         return (
-            <div className="space-y-2 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
+            <p className="text-muted-foreground italic text-sm p-4 bg-muted/20 rounded-xl">
+                Aucun participant inscrit.
+            </p>
+        );
+    }
+
+    return (
+        <div className="space-y-2 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
                 {parts.map((p: Participant, i: number) => {
                     const initials = ((p.firstName?.[0] || "") + (p.lastName?.[0] || "")).toUpperCase();
                     return (
@@ -46,7 +60,4 @@ export function ParticipantsSummary({ participants }: ParticipantsSummaryProps) 
                 })}
             </div>
         );
-    } catch (e) {
-        return <p className="text-destructive text-sm font-bold p-4 bg-red-50 rounded-xl">Erreur de format des participants</p>;
-    }
 }
