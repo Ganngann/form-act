@@ -14,12 +14,18 @@ export class CheckoutService {
     private emailTemplatesService: EmailTemplatesService,
   ) {}
 
-  async processCheckout(data: CreateBookingDto) {
+  async processCheckout(data: CreateBookingDto, authenticatedUserId?: string) {
     // Check if user exists
     let user = await this.prisma.user.findUnique({
       where: { email: data.email },
       include: { client: true },
     });
+
+    if (user && user.id !== authenticatedUserId) {
+      throw new BadRequestException(
+        "This email is already registered. Please log in to continue.",
+      );
+    }
 
     if (!user && !data.password) {
       throw new BadRequestException("Password is required for new users.");

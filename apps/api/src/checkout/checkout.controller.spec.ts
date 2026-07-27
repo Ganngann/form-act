@@ -33,11 +33,12 @@ describe("CheckoutController", () => {
   describe("checkout", () => {
     it("should process checkout", async () => {
       const dto = new CreateBookingDto();
+      const mockReq = { user: { userId: "user-123" } };
       mockCheckoutService.processCheckout.mockResolvedValue({ success: true });
 
-      const result = await controller.checkout(dto);
+      const result = await controller.checkout(dto, mockReq);
       expect(result).toEqual({ success: true });
-      expect(service.processCheckout).toHaveBeenCalledWith(dto);
+      expect(service.processCheckout).toHaveBeenCalledWith(dto, "user-123");
     });
   });
 });
