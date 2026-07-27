@@ -54,3 +54,8 @@
 **Vulnerability:** The `@Post("reset-password")` endpoint in `apps/api/src/auth/auth.controller.ts` lacked the `LoginThrottlerGuard` applied to other sensitive authentication endpoints (like `login`, `register`, and `forgot-password`).
 **Learning:** Endpoints that handle sensitive operations, particularly those involving tokens or credentials, must be protected against brute-force attacks and Denial of Service (DoS). Missing rate limiting on a password reset endpoint allows attackers to repeatedly guess reset tokens without restriction.
 **Prevention:** Ensure that all authentication and sensitive operation endpoints consistently implement rate limiting or throttling mechanisms. Regularly audit controllers to verify that decorators like `@UseGuards(LoginThrottlerGuard)` are applied uniformly.
+
+## 2026-06-20 - Account Takeover via Guest Checkout
+**Vulnerability:** The public checkout endpoint allowed any user to associate a booking with an existing account simply by providing the account's email address. No authentication was required to book on behalf of existing users.
+**Learning:** Mixed-auth endpoints handling guest flows must explicitly check if a provided user identifier (e.g., email) belongs to an existing account. If so, they must reject the unauthenticated request to require proper login and prevent Account Takeover/IDOR.
+**Prevention:** Implement a custom guard extending `AuthGuard('jwt')` that overrides `handleRequest` to return `user || null`. In the service layer, verify that if an account exists for the provided email, `user.id === authenticatedUserId`.
